@@ -24,6 +24,19 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/HomePage.vue'),
     meta: { requiresAuth: true },
   },
+  {
+    path: '/peladas',
+    name: 'Peladas',
+    component: () => import('../peladas/views/PeladasListPage.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/peladas/:id',
+    name: 'PeladaMembers',
+    component: () => import('../peladas/views/PeladaMembersPage.vue'),
+    meta: { requiresAuth: true },
+    props: true,
+  },
 ];
 
 const router = createRouter({

@@ -2,11 +2,23 @@
 
 ## Autenticação
 
-O backend Symfony tem as bibliotecas de JWT instaladas, mas ainda faltam usuário, endpoints de cadastro/login, emissão e renovação de tokens. A tela de login não envia credenciais para a API.
+Integrado: cadastro, login, forgot/reset password contra a API real
+(`backend/docs/autenticacao.md`). Token guardado via `src/auth/token-storage.ts`
+(Keychain/Keystore nativo via Capacitor no build nativo; `@capacitor/preferences`
+no PWA — essa segunda opção não é criptografada, limitação conhecida).
 
-Para “Continuar com Google”, será necessário configurar um Client ID OAuth, tratar o retorno do provedor e validar a identidade no backend antes de emitir o JWT da aplicação. O botão atual apenas informa que essa integração está pendente.
+Pendente: "Continuar com Google" segue só visual — falta Client ID OAuth
+real e decidir o formato de retorno do callback (ver
+`backend/docs/autenticacao.md`). Refresh automático de JWT expirado também
+não está implementado (401 força logout).
 
-Em Android/iOS, tokens persistidos deverão usar armazenamento seguro nativo. Não salvar JWT em `localStorage` ou `sessionStorage`.
+## Peladas e jogadores
+
+Integrado contra `backend/docs/peladas.md`: criar/listar pelada, entrar com
+código de convite, cadastrar/listar/editar/inativar jogador, e
+aprovar/rejeitar pedidos de vínculo. Falta o retorno de `pelada_id` em
+`candidates_found` (ver limitação em `cadastro-jogadores.md`) e rodada/
+presença/papel `STAFF`, que dependem da Agenda.
 
 ## Dados da Home
 

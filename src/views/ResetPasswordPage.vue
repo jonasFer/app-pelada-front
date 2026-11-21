@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { IonButton, IonContent, IonInput, IonPage, IonToast } from '@ionic/vue';
 
 import { useAuth } from '../auth/useAuth';
-import { ApiError } from '../auth/errors';
+import { ApiError } from '../shared/http-errors';
 
 const route = useRoute();
 const router = useRouter();

@@ -45,6 +45,13 @@ async function handleLogout() {
   await logout();
   router.replace({ name: 'Login' });
 }
+
+function selectItem(label: string) {
+  selected.value = label;
+  if (label === 'Peladas') {
+    router.push({ name: 'Peladas' });
+  }
+}
 const selected = ref('Início');
 const selectedPeladaId = ref(peladasMock[0]!.id);
 const presence = ref<Record<string, boolean>>({ central: false, praia: true });
@@ -90,7 +97,7 @@ const items = [
                 button
                 :detail="false"
                 :class="{ selected: selected === item.label }"
-                @click="selected = item.label"
+                @click="selectItem(item.label)"
               >
                 <ion-icon slot="start" :icon="item.icon" />
                 <ion-label>{{ item.label }}</ion-label>

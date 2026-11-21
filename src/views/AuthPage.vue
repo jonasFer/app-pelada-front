@@ -5,7 +5,7 @@ import { IonButton, IonContent, IonIcon, IonInput, IonPage, IonToast } from '@io
 import { eyeOffOutline, eyeOutline, footballOutline } from 'ionicons/icons';
 
 import { useAuth } from '../auth/useAuth';
-import { ApiError } from '../auth/errors';
+import { ApiError } from '../shared/http-errors';
 
 type Mode = 'login' | 'signup';
 const router = useRouter();

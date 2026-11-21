@@ -14,8 +14,11 @@
 | Local | Responsabilidade |
 | --- | --- |
 | `src/main.ts` e `src/App.vue` | Inicialização do Ionic e da aplicação |
-| `src/router/index.ts` | Rotas `/`, `/login` e `/home` |
-| `src/views/AuthPage.vue` | Interface de login e cadastro |
+| `src/router/index.ts` | Rotas e guard de autenticação |
+| `src/shared/` | HTTP client, parsing de erro da API e sessão (token) compartilhados entre features |
+| `src/auth/` | Login, cadastro, forgot/reset password, storage seguro do token |
+| `src/peladas/` | Peladas e cadastro de jogadores (criar/listar pelada, membros, convite/vínculo) |
+| `src/views/AuthPage.vue`, `ResetPasswordPage.vue` | Telas de autenticação |
 | `src/views/HomePage.vue` | Menu lateral e painel inicial |
 | `src/home/mock.ts` | Dados demonstrativos da Home |
 | `src/theme/` | Variáveis de tema Ionic |

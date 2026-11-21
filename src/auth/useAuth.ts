@@ -1,10 +1,10 @@
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
+
+import { isReady, token } from '../shared/session';
 
 import * as authApi from './api';
 import { tokenStorage } from './token-storage';
 
-const token = ref<string | null>(null);
-const isReady = ref(false);
 const isAuthenticated = computed(() => token.value !== null);
 
 async function restore(): Promise<void> {

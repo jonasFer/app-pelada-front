@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { login, register, forgotPassword, resetPassword } from '@/auth/api';
-import { ApiError } from '@/auth/errors';
+import { ApiError } from '@/shared/http-errors';
 
 function jsonResponse(status: number, body: unknown) {
   return new Response(JSON.stringify(body), { status });

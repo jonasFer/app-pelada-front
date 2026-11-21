@@ -48,4 +48,18 @@ Importação de vários jogadores de uma vez e um fluxo automatizado para analis
 
 ## Estado atual
 
-Este documento define o fluxo aprovado. As telas de jogadores, convites e presença e os respectivos endpoints ainda não foram implementados. A Home atual usa apenas dados demonstrativos.
+Implementado no frontend, integrado à API real descrita em
+`backend/docs/peladas.md`: `/peladas` (criar pelada, entrar com código de
+convite) e `/peladas/:id` (cadastrar jogador sem conta, listar, editar
+notas, inativar/reativar, e para administradores aprovar/rejeitar pedidos
+de vínculo). Acessível pelo item **Peladas** do menu lateral da Home.
+
+**Limitação conhecida:** quando `/api/peladas/join` retorna
+`candidates_found`, a resposta não inclui o `pelada_id`, que é necessário
+para chamar `POST .../link-requests`. A tela já lista os candidatos
+encontrados, mas o botão de vincular ainda não foi implementado — combinar
+com o backend o retorno desse campo antes de completar essa parte do
+Fluxo 2.
+
+Confirmação de presença continua fora de escopo (depende da Agenda, ainda
+não planejada). A Home segue usando apenas dados demonstrativos.
