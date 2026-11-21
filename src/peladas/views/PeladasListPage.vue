@@ -138,17 +138,20 @@ onMounted(loadPeladas);
           <ion-card-content>
             <div class="section-kicker"><ion-icon :icon="addCircleOutline" /> NOVA PELADA</div>
             <h2>Criar pelada</h2>
-            <ion-input
-              id="pelada-new-name"
-              v-model="newPeladaName"
-              label="Nome da pelada"
-              label-placement="stacked"
-              placeholder="Pelada dos Amigos"
-              fill="outline"
-            />
-            <ion-button expand="block" class="form-action" :disabled="isCreating" @click="createPelada"
-              >Criar pelada</ion-button
-            >
+            <form novalidate @submit.prevent="createPelada">
+              <div class="field">
+                <label for="pelada-new-name">Nome da pelada</label>
+                <ion-input
+                  id="pelada-new-name"
+                  v-model="newPeladaName"
+                  fill="outline"
+                  placeholder="Pelada dos Amigos"
+                />
+              </div>
+              <ion-button type="submit" expand="block" class="form-action" :disabled="isCreating"
+                >Criar pelada</ion-button
+              >
+            </form>
           </ion-card-content>
         </ion-card>
 
@@ -156,17 +159,13 @@ onMounted(loadPeladas);
           <ion-card-content>
             <div class="section-kicker"><ion-icon :icon="keyOutline" /> JÁ TEM UM CÓDIGO?</div>
             <h2>Entrar com convite</h2>
-            <ion-input
-              id="pelada-invite-code"
-              v-model="inviteCode"
-              label="Código"
-              label-placement="stacked"
-              placeholder="WXZH4GBS"
-              fill="outline"
-            />
-            <ion-button expand="block" class="form-action" :disabled="isJoining" @click="joinWithCode"
-              >Entrar</ion-button
-            >
+            <form novalidate @submit.prevent="joinWithCode">
+              <div class="field">
+                <label for="pelada-invite-code">Código</label>
+                <ion-input id="pelada-invite-code" v-model="inviteCode" fill="outline" placeholder="WXZH4GBS" />
+              </div>
+              <ion-button type="submit" expand="block" class="form-action" :disabled="isJoining">Entrar</ion-button>
+            </form>
 
             <div v-if="joinCandidates" class="candidates">
               <p class="muted">Encontramos cadastros existentes que podem ser seus. Algum deles é você?</p>
@@ -208,11 +207,36 @@ onMounted(loadPeladas);
 }
 .peladas-list ion-item {
   --background: #f7f9f4;
+  --color: #19251d;
   --border-radius: 11px;
   margin-bottom: 10px;
 }
+.candidates ion-item {
+  --background: #f7f9f4;
+  --color: #19251d;
+  --border-radius: 11px;
+}
+.field {
+  margin-bottom: 15px;
+}
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #19251d;
+  margin-bottom: 7px;
+}
+.field ion-input {
+  --background: #fff;
+  --border-color: #dce5d9;
+  --border-radius: 10px;
+  --padding-start: 14px;
+  --padding-end: 14px;
+  --color: #19251d;
+  min-height: 48px;
+}
 .form-action {
-  margin: 16px 0 0;
+  margin: 4px 0 0;
   --border-radius: 10px;
   font-weight: 700;
   text-transform: none;

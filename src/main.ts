@@ -29,7 +29,14 @@ import '@ionic/vue/css/display.css';
 
 /* @import '@ionic/vue/css/palettes/dark.always.css'; */
 /* @import '@ionic/vue/css/palettes/dark.class.css'; */
-import '@ionic/vue/css/palettes/dark.system.css';
+/*
+ * Dark mode automático (seguindo a preferência do SO/navegador) fica
+ * desligado: o design do app usa uma paleta clara fixa (ver src/theme/ e
+ * os estilos de cada página) e não foi pensado com uma variante escura —
+ * ativá-lo troca cores de texto/fundo do Ionic por padrão sem que as
+ * páginas tenham overrides equivalentes, deixando conteúdo ilegível.
+ */
+/* import '@ionic/vue/css/palettes/dark.system.css'; */
 
 /* Theme variables */
 import './theme/variables.css';
