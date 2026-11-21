@@ -3,6 +3,10 @@
 O fluxo aprovado de cadastro e vínculo está em
 [`docs/cadastro-jogadores.md`](../docs/cadastro-jogadores.md).
 
+A especificação de agenda da pelada (dia da semana, horário, local) está em
+[`docs/agenda-pelada.md`](../docs/agenda-pelada.md) — ainda não
+implementada.
+
 Regras já definidas:
 
 - Jogadores podem existir na pelada sem conta de acesso.
@@ -11,6 +15,8 @@ Regras já definidas:
 - Vincular uma conta a um cadastro prévio preserva o histórico do jogador.
 - Vínculos duvidosos exigem confirmação do administrador.
 - Inativar um jogador não apaga seu histórico.
+- A pelada tem só um dia fixo da semana, que se repete toda semana — não
+  há opção de frequência (quinzenal/mensal) nem pelada não recorrente.
 
 Ainda faltam regras para o critério de sorteio de times, limite de jogadores
 por rodada e financeiro. Defini-las antes de implementar essas áreas.

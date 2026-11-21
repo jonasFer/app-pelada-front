@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { IonBadge, IonButton, IonCard, IonCardContent, IonIcon, IonInput, IonSpinner, IonToast } from '@ionic/vue';
-import { arrowBackOutline, peopleOutline, personAddOutline } from 'ionicons/icons';
+import { arrowBackOutline, informationCircleOutline, peopleOutline, personAddOutline } from 'ionicons/icons';
 
 import AppShell from '../../shared/components/AppShell.vue';
 import * as peladasApi from '../api';
@@ -22,9 +22,6 @@ const email = ref('');
 const preferredPosition = ref('');
 const notes = ref('');
 const isSubmitting = ref(false);
-
-const editingMemberId = ref<string | null>(null);
-const editNotes = ref('');
 
 const toastMessage = ref('');
 const toastOpen = ref(false);
@@ -83,31 +80,6 @@ async function addMember() {
     notify('Não foi possível cadastrar o jogador. Confira os dados e tente novamente.');
   } finally {
     isSubmitting.value = false;
-  }
-}
-
-function startEditingNotes(member: Member) {
-  editingMemberId.value = member.id;
-  editNotes.value = member.notes ?? '';
-}
-
-async function saveNotes(member: Member) {
-  try {
-    const updated = await peladasApi.updateMember(props.id, member.id, { notes: editNotes.value.trim() || undefined });
-    members.value = members.value.map((m) => (m.id === updated.id ? updated : m));
-    editingMemberId.value = null;
-  } catch {
-    notify('Não foi possível salvar as notas.');
-  }
-}
-
-async function toggleStatus(member: Member) {
-  const nextStatus = member.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
-  try {
-    const updated = await peladasApi.updateMember(props.id, member.id, { status: nextStatus });
-    members.value = members.value.map((m) => (m.id === updated.id ? updated : m));
-  } catch {
-    notify('Não foi possível atualizar o status do jogador.');
   }
 }
 
@@ -183,7 +155,7 @@ onMounted(async () => {
                     <th class="role-col">Papel</th>
                     <th>Posição</th>
                     <th>Notas</th>
-                    <th class="actions-col">Ações</th>
+                    <th class="actions-col">Detalhes</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -197,24 +169,19 @@ onMounted(async () => {
                     </td>
                     <td>{{ member.role }}</td>
                     <td>{{ member.preferred_position || '—' }}</td>
-                    <td class="notes-cell">
-                      <template v-if="editingMemberId === member.id">
-                        <ion-input v-model="editNotes" fill="outline" />
-                        <ion-button size="small" @click="saveNotes(member)">Salvar</ion-button>
-                        <ion-button size="small" fill="clear" @click="editingMemberId = null">Cancelar</ion-button>
-                      </template>
-                      <span v-else-if="member.notes" class="member-notes">{{ member.notes }}</span>
+                    <td>
+                      <span v-if="member.notes" class="member-notes">{{ member.notes }}</span>
                       <span v-else class="member-notes muted">—</span>
                     </td>
                     <td class="actions-col">
-                      <div class="actions-stack">
-                        <ion-button fill="clear" size="small" @click="startEditingNotes(member)"
-                          >Editar notas</ion-button
-                        >
-                        <ion-button fill="clear" size="small" color="medium" @click="toggleStatus(member)">
-                          {{ member.status === 'ACTIVE' ? 'Inativar' : 'Reativar' }}
-                        </ion-button>
-                      </div>
+                      <ion-button
+                        fill="clear"
+                        size="small"
+                        :aria-label="`Ver detalhes de ${member.name}`"
+                        :router-link="`/peladas/${id}/jogadores/${member.id}`"
+                      >
+                        <ion-icon slot="icon-only" :icon="informationCircleOutline" />
+                      </ion-button>
                     </td>
                   </tr>
                 </tbody>
@@ -375,17 +342,6 @@ section {
 .member-notes {
   color: #68766c;
 }
-.notes-cell ion-input {
-  display: inline-block;
-  min-width: 160px;
-  margin-right: 6px;
-  --background: #fff;
-  --border-color: #dce5d9;
-  --border-radius: 8px;
-  --padding-start: 10px;
-  --padding-end: 10px;
-  min-height: 36px;
-}
 .name-col {
   width: 28%;
 }
@@ -393,18 +349,13 @@ section {
   width: 90px;
 }
 .actions-col {
-  width: 110px;
+  width: 72px;
+  text-align: center;
 }
-.actions-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-}
-.actions-stack ion-button {
+.actions-col ion-button {
   margin: 0;
-  --padding-start: 4px;
-  --padding-end: 4px;
+  --color: #17633a;
+  font-size: 20px;
 }
 
 .field {

@@ -37,6 +37,13 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true },
     props: true,
   },
+  {
+    path: '/peladas/:id/jogadores/:memberId',
+    name: 'PeladaMemberDetail',
+    component: () => import('../peladas/views/PeladaMemberDetailPage.vue'),
+    meta: { requiresAuth: true },
+    props: true,
+  },
 ];
 
 const router = createRouter({

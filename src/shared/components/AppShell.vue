@@ -47,6 +47,7 @@ const routeToLabel: Record<string, string> = {
   Home: 'Início',
   Peladas: 'Peladas',
   PeladaMembers: 'Peladas',
+  PeladaMemberDetail: 'Peladas',
 };
 
 const manualSelection = ref<string | null>(null);
