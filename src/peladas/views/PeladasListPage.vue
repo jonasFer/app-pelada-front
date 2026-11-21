@@ -2,22 +2,21 @@
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import {
-  IonBackButton,
+  IonBadge,
   IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
+  IonCard,
+  IonCardContent,
+  IonIcon,
   IonInput,
   IonItem,
   IonLabel,
   IonList,
-  IonPage,
   IonSpinner,
-  IonTitle,
   IonToast,
-  IonToolbar,
 } from '@ionic/vue';
+import { addCircleOutline, footballOutline, keyOutline } from 'ionicons/icons';
 
+import AppShell from '../../shared/components/AppShell.vue';
 import * as peladasApi from '../api';
 import { ApiError } from '../../shared/http-errors';
 import type { JoinCandidate, Pelada } from '../types';
@@ -99,93 +98,139 @@ onMounted(loadPeladas);
 </script>
 
 <template>
-  <ion-page>
-    <ion-header>
-      <ion-toolbar>
-        <ion-buttons slot="start"><ion-back-button default-href="/home" /></ion-buttons>
-        <ion-title>Peladas</ion-title>
-      </ion-toolbar>
-    </ion-header>
-    <ion-content class="ion-padding">
-      <section>
-        <h2>Entrar com código de convite</h2>
-        <ion-item>
-          <ion-input
-            id="pelada-invite-code"
-            v-model="inviteCode"
-            label="Código"
-            label-placement="stacked"
-            placeholder="WXZH4GBS"
-          />
-        </ion-item>
-        <ion-button :disabled="isJoining" @click="joinWithCode">Entrar</ion-button>
+  <app-shell>
+    <header class="page-heading">
+      <div>
+        <span class="eyebrow">SUAS PELADAS</span>
+        <h1>Peladas</h1>
+        <p>Crie uma pelada nova, entre com um código de convite ou acesse os jogadores de cada uma.</p>
+      </div>
+    </header>
 
-        <div v-if="joinCandidates" class="candidates">
-          <p>Encontramos cadastros existentes que podem ser seus. Algum deles é você?</p>
-          <ion-list>
-            <ion-item v-for="candidate in joinCandidates" :key="candidate.id">
-              <ion-label>{{ candidate.name }}</ion-label>
-            </ion-item>
-          </ion-list>
-          <p class="hint">
-            Para vincular sua conta a um desses cadastros, peça para o administrador da pelada confirmar o vínculo
-            (fluxo completo depende de uma informação adicional do backend).
-          </p>
-        </div>
+    <div class="peladas-grid">
+      <section class="primary-column">
+        <ion-card class="feature-card">
+          <ion-card-content>
+            <div class="section-kicker"><ion-icon :icon="footballOutline" /> SUAS PELADAS</div>
+            <h2>Lista de peladas</h2>
+            <ion-spinner v-if="isLoading" />
+            <p v-else-if="peladas.length === 0" class="muted">Você ainda não faz parte de nenhuma pelada.</p>
+            <ion-list v-else lines="none" class="peladas-list">
+              <ion-item
+                v-for="pelada in peladas"
+                :key="pelada.id"
+                button
+                :detail="true"
+                :router-link="`/peladas/${pelada.id}`"
+              >
+                <ion-label>
+                  <h3>{{ pelada.name }}</h3>
+                  <p>Código de convite: {{ pelada.invite_code }}</p>
+                </ion-label>
+              </ion-item>
+            </ion-list>
+          </ion-card-content>
+        </ion-card>
       </section>
 
-      <section>
-        <h2>Criar nova pelada</h2>
-        <ion-item>
-          <ion-input
-            id="pelada-new-name"
-            v-model="newPeladaName"
-            label="Nome da pelada"
-            label-placement="stacked"
-            placeholder="Pelada dos Amigos"
-          />
-        </ion-item>
-        <ion-button :disabled="isCreating" @click="createPelada">Criar pelada</ion-button>
-      </section>
+      <aside class="secondary-column">
+        <ion-card class="feature-card">
+          <ion-card-content>
+            <div class="section-kicker"><ion-icon :icon="addCircleOutline" /> NOVA PELADA</div>
+            <h2>Criar pelada</h2>
+            <ion-input
+              id="pelada-new-name"
+              v-model="newPeladaName"
+              label="Nome da pelada"
+              label-placement="stacked"
+              placeholder="Pelada dos Amigos"
+              fill="outline"
+            />
+            <ion-button expand="block" class="form-action" :disabled="isCreating" @click="createPelada"
+              >Criar pelada</ion-button
+            >
+          </ion-card-content>
+        </ion-card>
 
-      <section>
-        <h2>Suas peladas</h2>
-        <ion-spinner v-if="isLoading" />
-        <p v-else-if="peladas.length === 0">Você ainda não faz parte de nenhuma pelada.</p>
-        <ion-list v-else>
-          <ion-item
-            v-for="pelada in peladas"
-            :key="pelada.id"
-            button
-            :detail="true"
-            :router-link="`/peladas/${pelada.id}`"
-          >
-            <ion-label>
-              <h3>{{ pelada.name }}</h3>
-              <p>Código: {{ pelada.invite_code }}</p>
-            </ion-label>
-          </ion-item>
-        </ion-list>
-      </section>
+        <ion-card class="feature-card">
+          <ion-card-content>
+            <div class="section-kicker"><ion-icon :icon="keyOutline" /> JÁ TEM UM CÓDIGO?</div>
+            <h2>Entrar com convite</h2>
+            <ion-input
+              id="pelada-invite-code"
+              v-model="inviteCode"
+              label="Código"
+              label-placement="stacked"
+              placeholder="WXZH4GBS"
+              fill="outline"
+            />
+            <ion-button expand="block" class="form-action" :disabled="isJoining" @click="joinWithCode"
+              >Entrar</ion-button
+            >
 
+            <div v-if="joinCandidates" class="candidates">
+              <p class="muted">Encontramos cadastros existentes que podem ser seus. Algum deles é você?</p>
+              <ion-item v-for="candidate in joinCandidates" :key="candidate.id" lines="none">
+                <ion-label>{{ candidate.name }}</ion-label>
+                <ion-badge slot="end" color="medium">Sem conta</ion-badge>
+              </ion-item>
+              <p class="hint">
+                Para vincular sua conta a um desses cadastros, peça para o administrador da pelada confirmar o vínculo
+                (fluxo completo depende de uma informação adicional do backend).
+              </p>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </aside>
+    </div>
+
+    <template #overlays>
       <ion-toast :is-open="toastOpen" :message="toastMessage" :duration="3500" @didDismiss="toastOpen = false" />
-    </ion-content>
-  </ion-page>
+    </template>
+  </app-shell>
 </template>
 
 <style scoped>
-section {
-  margin-bottom: 28px;
+.peladas-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.8fr);
+  gap: 18px;
 }
-h2 {
-  font-size: 16px;
+.primary-column,
+.secondary-column {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+.peladas-list {
+  background: transparent;
+  margin-top: 4px;
+}
+.peladas-list ion-item {
+  --background: #f7f9f4;
+  --border-radius: 11px;
   margin-bottom: 10px;
 }
+.form-action {
+  margin: 16px 0 0;
+  --border-radius: 10px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
 .candidates {
-  margin-top: 14px;
+  margin-top: 18px;
+  border-top: 1px solid #edf0eb;
+  padding-top: 14px;
 }
 .hint {
   color: #68766c;
   font-size: 12px;
+  margin-top: 10px;
+}
+@media (max-width: 950px) {
+  .peladas-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

@@ -1,0 +1,278 @@
+/*
+ * Estilos compartilhados pelo layout de app logado (AppShell + páginas que
+ * o usam: Home, Peladas). Vue scoped styles não atravessam <slot />, então
+ * essas classes precisam viver num CSS global em vez de duplicadas em cada
+ * página.
+ */
+
+ion-split-pane {
+  --side-width: 260px;
+  --side-max-width: 260px;
+  --border: 0;
+}
+.menu-content {
+  --background: #fff;
+}
+.sidebar {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 15px 18px;
+  border-right: 1px solid #e1e7df;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  color: #19251d;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+.brand em {
+  color: #17633a;
+  font-style: normal;
+}
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #dbf27e;
+  color: #17633a;
+  font-size: 22px;
+}
+.menu-caption {
+  margin: 45px 15px 12px;
+  color: #8a988d;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 800;
+}
+.menu-list {
+  background: transparent;
+  padding: 0;
+}
+.menu-list ion-item,
+.sidebar-bottom ion-item {
+  --background: transparent;
+  --color: #607064;
+  --padding-start: 14px;
+  --min-height: 46px;
+  --border-radius: 10px;
+  margin: 3px 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+.menu-list ion-item:hover,
+.sidebar-bottom ion-item:hover {
+  --background: #f4f8f1;
+}
+.menu-list ion-item.selected {
+  --background: #edf4e8;
+  --color: #17633a;
+  font-weight: 750;
+}
+.menu-list ion-icon,
+.sidebar-bottom ion-icon {
+  font-size: 19px;
+  margin-right: 13px;
+}
+.sidebar-bottom {
+  margin-top: auto;
+}
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border-top: 1px solid #e1e7df;
+  margin-top: 14px;
+  padding: 18px 12px 0;
+}
+.avatar {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #dce9d7;
+  color: #17633a;
+  font-size: 12px;
+  font-weight: 800;
+}
+.profile strong,
+.profile small {
+  display: block;
+}
+.profile strong {
+  font-size: 13px;
+}
+.profile small {
+  color: #8a988d;
+  font-size: 11px;
+}
+.main-page,
+.main-content {
+  --background: #f5f7f2;
+  background: #f5f7f2;
+}
+.mobile-header {
+  display: none;
+}
+.mobile-header ion-toolbar {
+  --background: #fff;
+  --color: #19251d;
+  --border-color: #e1e7df;
+}
+.mobile-header ion-menu-button {
+  --color: #17633a;
+}
+.page-layout {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 34px clamp(18px, 4vw, 54px) 52px;
+  color: #19251d;
+}
+.page-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.eyebrow,
+.section-kicker {
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  font-weight: 800;
+  color: #17633a;
+}
+.page-heading h1 {
+  font-size: clamp(28px, 3vw, 38px);
+  letter-spacing: -1.3px;
+  margin: 7px 0;
+}
+.page-heading p {
+  font-size: 14px;
+  color: #68766c;
+  margin: 0;
+}
+.demo-note {
+  display: inline-block;
+  margin: 22px 0 16px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: #e9ede6;
+  color: #68766c;
+  font-size: 11px;
+}
+.feature-card {
+  margin: 0;
+  border: 1px solid #e1e7df;
+  border-radius: 17px;
+  box-shadow: 0 8px 24px #1b321008;
+  --background: #fff;
+}
+.feature-card ion-card-content {
+  padding: 23px;
+}
+.feature-card h2 {
+  font-size: 20px;
+  letter-spacing: -0.4px;
+  margin: 10px 0 18px;
+  color: #19251d;
+}
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.card-top ion-chip {
+  margin: 0;
+  font-size: 11px;
+}
+.section-kicker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.section-kicker ion-icon {
+  font-size: 16px;
+}
+.muted {
+  font-size: 12px;
+  color: #8a988d;
+}
+.notice {
+  display: flex;
+  gap: 11px;
+  padding: 13px;
+  border-radius: 11px;
+  margin-top: 10px;
+}
+.notice ion-icon {
+  font-size: 20px;
+  flex: none;
+}
+.notice strong,
+.notice span {
+  display: block;
+}
+.notice strong {
+  font-size: 13px;
+}
+.notice span {
+  font-size: 12px;
+  line-height: 1.45;
+  margin-top: 3px;
+  color: #68766c;
+}
+.notice-amber {
+  background: #fff7e9;
+  color: #9b6b26;
+}
+.notice-green {
+  background: #edf4e8;
+  color: #17633a;
+}
+.text-link {
+  border: 0;
+  background: transparent;
+  color: #17633a;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  padding: 0;
+  margin-top: 20px;
+  cursor: pointer;
+}
+.text-link span {
+  margin-left: 6px;
+}
+@media (max-width: 650px) {
+  .page-layout {
+    padding: 22px 16px 40px;
+  }
+  .page-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .feature-card ion-card-content {
+    padding: 18px;
+  }
+  .page-heading h1 {
+    font-size: 30px;
+  }
+}
+@media (max-width: 767px) {
+  .mobile-header {
+    display: block;
+  }
+  .sidebar {
+    border-right: 0;
+  }
+}

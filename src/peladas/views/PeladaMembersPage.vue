@@ -1,27 +1,27 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import {
-  IonBackButton,
   IonBadge,
   IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
+  IonCard,
+  IonCardContent,
+  IonIcon,
   IonInput,
   IonItem,
   IonLabel,
   IonList,
-  IonPage,
   IonSpinner,
-  IonTitle,
   IonToast,
-  IonToolbar,
 } from '@ionic/vue';
+import { arrowBackOutline, peopleOutline, personAddOutline } from 'ionicons/icons';
 
+import AppShell from '../../shared/components/AppShell.vue';
 import * as peladasApi from '../api';
 import type { LinkRequest, Member } from '../types';
 
 const props = defineProps<{ id: string }>();
+const router = useRouter();
 
 const members = ref<Member[]>([]);
 const linkRequests = ref<LinkRequest[]>([]);
@@ -149,96 +149,187 @@ onMounted(async () => {
 </script>
 
 <template>
-  <ion-page>
-    <ion-header>
-      <ion-toolbar>
-        <ion-buttons slot="start"><ion-back-button default-href="/peladas" /></ion-buttons>
-        <ion-title>Jogadores</ion-title>
-      </ion-toolbar>
-    </ion-header>
-    <ion-content class="ion-padding">
-      <section v-if="canManageLinkRequests && linkRequests.filter((r) => r.status === 'PENDING').length > 0">
-        <h2>Pedidos de vínculo pendentes</h2>
-        <ion-list>
-          <ion-item v-for="request in linkRequests.filter((r) => r.status === 'PENDING')" :key="request.id">
-            <ion-label>{{ request.requested_by.name }}</ion-label>
-            <ion-button slot="end" fill="outline" @click="approve(request)">Aprovar</ion-button>
-            <ion-button slot="end" fill="clear" color="danger" @click="reject(request)">Rejeitar</ion-button>
-          </ion-item>
-        </ion-list>
+  <app-shell>
+    <header class="page-heading">
+      <div>
+        <button class="back-link" type="button" @click="router.push({ name: 'Peladas' })">
+          <ion-icon :icon="arrowBackOutline" /> Peladas
+        </button>
+        <span class="eyebrow">JOGADORES</span>
+        <h1>Gerenciar jogadores</h1>
+        <p>Cadastre jogadores sem conta, acompanhe quem já se vinculou e revise pedidos de vínculo.</p>
+      </div>
+    </header>
+
+    <section v-if="canManageLinkRequests && linkRequests.filter((r) => r.status === 'PENDING').length > 0">
+      <ion-card class="feature-card">
+        <ion-card-content>
+          <div class="section-kicker">PENDENTES</div>
+          <h2>Pedidos de vínculo</h2>
+          <ion-list lines="none">
+            <ion-item v-for="request in linkRequests.filter((r) => r.status === 'PENDING')" :key="request.id">
+              <ion-label>{{ request.requested_by.name }}</ion-label>
+              <ion-button slot="end" fill="outline" size="small" @click="approve(request)">Aprovar</ion-button>
+              <ion-button slot="end" fill="clear" size="small" color="danger" @click="reject(request)"
+                >Rejeitar</ion-button
+              >
+            </ion-item>
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+    </section>
+
+    <div class="members-grid">
+      <section class="primary-column">
+        <ion-card class="feature-card">
+          <ion-card-content>
+            <div class="section-kicker"><ion-icon :icon="peopleOutline" /> LISTA</div>
+            <h2>Jogadores</h2>
+            <ion-spinner v-if="isLoading" />
+            <p v-else-if="members.length === 0" class="muted">Nenhum jogador cadastrado ainda.</p>
+            <ion-list v-else lines="none" class="members-list">
+              <ion-item v-for="member in members" :key="member.id">
+                <ion-label>
+                  <h3>
+                    {{ member.name }}
+                    <ion-badge v-if="!member.user_id" color="medium">Sem conta</ion-badge>
+                    <ion-badge v-if="member.status === 'INACTIVE'" color="warning">Inativo</ion-badge>
+                  </h3>
+                  <p>{{ member.role }} · {{ member.preferred_position || 'Sem posição definida' }}</p>
+                  <template v-if="editingMemberId === member.id">
+                    <ion-input v-model="editNotes" label="Notas" label-placement="stacked" fill="outline" />
+                    <ion-button size="small" @click="saveNotes(member)">Salvar</ion-button>
+                    <ion-button size="small" fill="clear" @click="editingMemberId = null">Cancelar</ion-button>
+                  </template>
+                  <p v-else-if="member.notes" class="member-notes">{{ member.notes }}</p>
+                </ion-label>
+                <ion-button slot="end" fill="clear" size="small" @click="startEditingNotes(member)"
+                  >Editar notas</ion-button
+                >
+                <ion-button slot="end" fill="clear" size="small" color="medium" @click="toggleStatus(member)">
+                  {{ member.status === 'ACTIVE' ? 'Inativar' : 'Reativar' }}
+                </ion-button>
+              </ion-item>
+            </ion-list>
+          </ion-card-content>
+        </ion-card>
       </section>
 
-      <section>
-        <h2>Adicionar jogador</h2>
-        <ion-item><ion-input id="member-name" v-model="name" label="Nome" label-placement="stacked" /></ion-item>
-        <ion-item
-          ><ion-input id="member-phone" v-model="phone" label="Telefone (opcional)" label-placement="stacked"
-        /></ion-item>
-        <ion-item
-          ><ion-input
-            id="member-email"
-            v-model="email"
-            type="email"
-            label="E-mail (opcional)"
-            label-placement="stacked"
-        /></ion-item>
-        <ion-item
-          ><ion-input
-            id="member-position"
-            v-model="preferredPosition"
-            label="Posição preferida (opcional)"
-            label-placement="stacked"
-        /></ion-item>
-        <ion-item
-          ><ion-input id="member-notes" v-model="notes" label="Notas (opcional)" label-placement="stacked"
-        /></ion-item>
-        <ion-button :disabled="isSubmitting" @click="addMember">Adicionar jogador</ion-button>
-      </section>
-
-      <section>
-        <h2>Lista de jogadores</h2>
-        <ion-spinner v-if="isLoading" />
-        <p v-else-if="members.length === 0">Nenhum jogador cadastrado ainda.</p>
-        <ion-list v-else>
-          <ion-item v-for="member in members" :key="member.id">
-            <ion-label>
-              <h3>
-                {{ member.name }}
-                <ion-badge v-if="!member.user_id" color="medium">Sem conta</ion-badge>
-                <ion-badge v-if="member.status === 'INACTIVE'" color="warning">Inativo</ion-badge>
-              </h3>
-              <p>{{ member.role }} · {{ member.preferred_position || 'Sem posição definida' }}</p>
-              <template v-if="editingMemberId === member.id">
-                <ion-input v-model="editNotes" label="Notas" label-placement="stacked" />
-                <ion-button size="small" @click="saveNotes(member)">Salvar</ion-button>
-                <ion-button size="small" fill="clear" @click="editingMemberId = null">Cancelar</ion-button>
-              </template>
-              <p v-else-if="member.notes">{{ member.notes }}</p>
-            </ion-label>
-            <ion-button slot="end" fill="clear" size="small" @click="startEditingNotes(member)"
-              >Editar notas</ion-button
+      <aside class="secondary-column">
+        <ion-card class="feature-card">
+          <ion-card-content>
+            <div class="section-kicker"><ion-icon :icon="personAddOutline" /> NOVO JOGADOR</div>
+            <h2>Adicionar jogador</h2>
+            <ion-input
+              id="member-name"
+              v-model="name"
+              label="Nome"
+              label-placement="stacked"
+              fill="outline"
+              class="form-field"
+            />
+            <ion-input
+              id="member-phone"
+              v-model="phone"
+              label="Telefone (opcional)"
+              label-placement="stacked"
+              fill="outline"
+              class="form-field"
+            />
+            <ion-input
+              id="member-email"
+              v-model="email"
+              type="email"
+              label="E-mail (opcional)"
+              label-placement="stacked"
+              fill="outline"
+              class="form-field"
+            />
+            <ion-input
+              id="member-position"
+              v-model="preferredPosition"
+              label="Posição preferida (opcional)"
+              label-placement="stacked"
+              fill="outline"
+              class="form-field"
+            />
+            <ion-input
+              id="member-notes"
+              v-model="notes"
+              label="Notas (opcional)"
+              label-placement="stacked"
+              fill="outline"
+              class="form-field"
+            />
+            <ion-button expand="block" class="form-action" :disabled="isSubmitting" @click="addMember"
+              >Adicionar jogador</ion-button
             >
-            <ion-button slot="end" fill="clear" size="small" color="medium" @click="toggleStatus(member)">
-              {{ member.status === 'ACTIVE' ? 'Inativar' : 'Reativar' }}
-            </ion-button>
-          </ion-item>
-        </ion-list>
-      </section>
+          </ion-card-content>
+        </ion-card>
+      </aside>
+    </div>
 
+    <template #overlays>
       <ion-toast :is-open="toastOpen" :message="toastMessage" :duration="3500" @didDismiss="toastOpen = false" />
-    </ion-content>
-  </ion-page>
+    </template>
+  </app-shell>
 </template>
 
 <style scoped>
-section {
-  margin-bottom: 28px;
+.back-link {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: #68766c;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: 10px;
+  cursor: pointer;
 }
-h2 {
-  font-size: 16px;
+.back-link:hover {
+  color: #17633a;
+}
+section {
+  margin-bottom: 18px;
+}
+.members-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.8fr);
+  gap: 18px;
+}
+.primary-column,
+.secondary-column {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+.members-list ion-item {
+  --background: #f7f9f4;
+  --border-radius: 11px;
   margin-bottom: 10px;
 }
-ion-badge {
-  margin-left: 6px;
+.member-notes {
+  color: #68766c;
+  font-size: 12px;
+}
+.form-field {
+  margin-bottom: 12px;
+}
+.form-action {
+  margin: 4px 0 0;
+  --border-radius: 10px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+@media (max-width: 950px) {
+  .members-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
