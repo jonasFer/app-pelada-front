@@ -1,10 +1,19 @@
 # Business Rules & Domain Knowledge
 
-Ainda não há regras de negócio críticas definidas — o projeto está em
-estágio inicial (scaffold). Quando regras surgirem (ex.: critério de
-sorteio de times, limite de jogadores por pelada, confirmação de
-presença, rateio de custo da quadra), documente-as aqui antes de
-implementar, com a motivação por trás de cada regra.
+O fluxo aprovado de cadastro e vínculo está em
+[`docs/cadastro-jogadores.md`](../docs/cadastro-jogadores.md).
+
+Regras já definidas:
+
+- Jogadores podem existir na pelada sem conta de acesso.
+- Jogadores sem conta não confirmam a própria presença; o administrador faz isso.
+- A conta de usuário pode se vincular a várias peladas, com papéis e notas próprios.
+- Vincular uma conta a um cadastro prévio preserva o histórico do jogador.
+- Vínculos duvidosos exigem confirmação do administrador.
+- Inativar um jogador não apaga seu histórico.
+
+Ainda faltam regras para o critério de sorteio de times, limite de jogadores
+por rodada e financeiro. Defini-las antes de implementar essas áreas.
 
 Atualize este arquivo conforme as regras forem definidas com o usuário —
 não deixe a lógica de domínio existir só implícita no código.
