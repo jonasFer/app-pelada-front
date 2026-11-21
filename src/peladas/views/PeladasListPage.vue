@@ -30,6 +30,8 @@ const isCreating = ref(false);
 const inviteCode = ref('');
 const isJoining = ref(false);
 const joinCandidates = ref<JoinCandidate[] | null>(null);
+const linkRequestedIds = ref<Set<string>>(new Set());
+const isLinking = ref<string | null>(null);
 const toastMessage = ref('');
 const toastOpen = ref(false);
 
@@ -91,6 +93,23 @@ async function joinWithCode() {
     }
   } finally {
     isJoining.value = false;
+  }
+}
+
+async function requestLink(candidate: JoinCandidate) {
+  isLinking.value = candidate.id;
+  try {
+    await peladasApi.createLinkRequest(candidate.pelada_id, candidate.id);
+    linkRequestedIds.value = new Set(linkRequestedIds.value).add(candidate.id);
+    notify('Pedido de vínculo enviado. Aguarde a aprovação do administrador da pelada.');
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409) {
+      notify(error.message || 'Esse cadastro já está vinculado ou você já tem um pedido pendente para ele.');
+    } else {
+      notify('Não foi possível enviar o pedido de vínculo. Tente novamente.');
+    }
+  } finally {
+    isLinking.value = null;
   }
 }
 
@@ -171,11 +190,22 @@ onMounted(loadPeladas);
               <p class="muted">Encontramos cadastros existentes que podem ser seus. Algum deles é você?</p>
               <ion-item v-for="candidate in joinCandidates" :key="candidate.id" lines="none">
                 <ion-label>{{ candidate.name }}</ion-label>
-                <ion-badge slot="end" color="medium">Sem conta</ion-badge>
+                <ion-badge v-if="!linkRequestedIds.has(candidate.id)" slot="end" color="medium">Sem conta</ion-badge>
+                <ion-badge v-else slot="end" color="success">Pedido enviado</ion-badge>
+                <ion-button
+                  v-if="!linkRequestedIds.has(candidate.id)"
+                  slot="end"
+                  size="small"
+                  fill="outline"
+                  :disabled="isLinking === candidate.id"
+                  @click="requestLink(candidate)"
+                >
+                  Esse sou eu
+                </ion-button>
               </ion-item>
               <p class="hint">
-                Para vincular sua conta a um desses cadastros, peça para o administrador da pelada confirmar o vínculo
-                (fluxo completo depende de uma informação adicional do backend).
+                Pedir o vínculo envia uma solicitação para o administrador da pelada aprovar — o histórico do jogador só
+                passa a ser seu depois dessa aprovação.
               </p>
             </div>
           </ion-card-content>

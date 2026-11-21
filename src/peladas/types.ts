@@ -23,6 +23,7 @@ export interface Member {
 
 export interface JoinCandidate {
   id: string;
+  pelada_id: string;
   name: string;
   phone: string | null;
   email: string | null;

@@ -67,13 +67,16 @@ describe('peladas api', () => {
     vi.mocked(fetch).mockResolvedValue(
       jsonResponse(200, {
         status: 'candidates_found',
-        candidates: [{ id: '1', name: 'João', phone: null, email: null, preferred_position: null }],
+        candidates: [{ id: '1', pelada_id: '2', name: 'João', phone: null, email: null, preferred_position: null }],
       }),
     );
 
     const result = await peladasApi.joinPelada('WXZH4GBS');
 
     expect(result.status).toBe('candidates_found');
+    if (result.status === 'candidates_found') {
+      expect(result.candidates[0]?.pelada_id).toBe('2');
+    }
   });
 
   test('joinPelada throws ApiError on unknown invite code (404)', async () => {

@@ -48,18 +48,19 @@ Importação de vários jogadores de uma vez e um fluxo automatizado para analis
 
 ## Estado atual
 
-Implementado no frontend, integrado à API real descrita em
+Implementado e completo nos dois fluxos, integrado à API real descrita em
 `backend/docs/peladas.md`: `/peladas` (criar pelada, entrar com código de
-convite) e `/peladas/:id` (cadastrar jogador sem conta, listar, editar
-notas, inativar/reativar, e para administradores aprovar/rejeitar pedidos
-de vínculo). Acessível pelo item **Peladas** do menu lateral da Home.
+convite, pedir vínculo a um candidato encontrado) e `/peladas/:id`
+(cadastrar jogador sem conta, listar, editar notas, inativar/reativar, e
+para administradores ver/aprovar/rejeitar pedidos de vínculo). Acessível
+pelo item **Peladas** do menu lateral da Home.
 
-**Limitação conhecida:** quando `/api/peladas/join` retorna
-`candidates_found`, a resposta não inclui o `pelada_id`, que é necessário
-para chamar `POST .../link-requests`. A tela já lista os candidatos
-encontrados, mas o botão de vincular ainda não foi implementado — combinar
-com o backend o retorno desse campo antes de completar essa parte do
-Fluxo 2.
+`POST /api/peladas/join` agora retorna `pelada_id` em cada candidato de
+`candidates_found` (corrigido em `PeladaJoinController.php`), permitindo o
+jogador chamar `POST .../link-requests` pela própria tela ("Esse sou eu").
+Testado ponta a ponta: admin cadastra jogador sem conta → segundo usuário
+cria conta e entra com o código → aparece como candidato → pede vínculo →
+admin aprova → badge "Sem conta" desaparece.
 
 Confirmação de presença continua fora de escopo (depende da Agenda, ainda
 não planejada). A Home segue usando apenas dados demonstrativos.

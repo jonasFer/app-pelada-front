@@ -14,10 +14,9 @@ não está implementado (401 força logout).
 
 ## Peladas e jogadores
 
-Integrado contra `backend/docs/peladas.md`: criar/listar pelada, entrar com
-código de convite, cadastrar/listar/editar/inativar jogador, e
-aprovar/rejeitar pedidos de vínculo. Falta o retorno de `pelada_id` em
-`candidates_found` (ver limitação em `cadastro-jogadores.md`) e rodada/
+Integrado contra `backend/docs/peladas.md`, Fluxos 1 e 2 completos: criar/
+listar pelada, entrar com código de convite, pedir e aprovar/rejeitar
+vínculo, cadastrar/listar/editar/inativar jogador. Falta só rodada/
 presença/papel `STAFF`, que dependem da Agenda.
 
 ## Agenda da pelada (dia, local, horário)

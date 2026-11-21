@@ -40,9 +40,9 @@ interface. "Sair" encerra a sessão de verdade e volta para `/login`.
 Lista as peladas do usuário (`GET /api/peladas`), com formulário para criar
 uma nova pelada e outro para entrar usando um código de convite
 (`POST /api/peladas/join`). Quando o convite encontra cadastros
-compatíveis (`candidates_found`), a tela lista os candidatos — o botão de
-vincular ainda não foi implementado (ver limitação em
-`cadastro-jogadores.md`).
+compatíveis (`candidates_found`), a tela lista os candidatos com um botão
+"Esse sou eu" que pede o vínculo (`POST .../link-requests`); o pedido fica
+pendente até o administrador da pelada aprovar.
 
 ## Jogadores da pelada — `/peladas/:id`
 
