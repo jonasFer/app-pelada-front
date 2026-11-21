@@ -20,7 +20,7 @@ export function listMembers(peladaId: string): Promise<Member[]> {
 
 export function addMember(
   peladaId: string,
-  params: { name: string; phone?: string; email?: string; preferred_position?: string; notes?: string },
+  params: { name: string; phone?: string; email?: string; preferred_position?: string; skill_rating?: number },
 ): Promise<Member> {
   return postJson<Member>(`/api/peladas/${peladaId}/members`, params);
 }
@@ -33,7 +33,7 @@ export function updateMember(
     phone: string;
     email: string;
     preferred_position: string;
-    notes: string;
+    skill_rating: number;
     status: 'ACTIVE' | 'INACTIVE';
   }>,
 ): Promise<Member> {

@@ -46,19 +46,21 @@ pendente até o administrador da pelada aprovar.
 
 ## Jogadores da pelada — `/peladas/:id`
 
-Formulário para o administrador cadastrar um jogador sem conta (Fluxo 1) e
-tabela de jogadores com badge "Sem conta" e "Inativo". Cada linha tem só
-um ícone de "ver detalhes", que leva para a ficha do jogador — edição de
-posição/notas e inativar/reativar saíram da tabela e ficaram concentradas
-lá. Administradores também veem e podem aprovar/rejeitar pedidos de
-vínculo pendentes; para quem não é administrador essa seção fica oculta (a
-API responde 403 e a tela trata isso silenciosamente).
+Formulário para o administrador cadastrar um jogador sem conta (Fluxo 1),
+com nota de habilidade em estrelas (0–5, passos de 0,5), e tabela de
+jogadores com badge "Sem conta"/"Inativo" e a nota de cada um (estrelas
+somente leitura). Cada linha tem só um ícone de "ver detalhes", que leva
+para a ficha do jogador — edição de posição/nota e inativar/reativar
+saíram da tabela e ficaram concentradas lá. Administradores também veem e
+podem aprovar/rejeitar pedidos de vínculo pendentes; para quem não é
+administrador essa seção fica oculta (a API responde 403 e a tela trata
+isso silenciosamente).
 
 ## Ficha do jogador — `/peladas/:id/jogadores/:memberId`
 
 Dados do jogador **dentro daquela pelada** (telefone, e-mail, papel, data
 de cadastro), com avatar de iniciais (sem upload de foto — ver
-`ficha-jogador.md`). Administrador edita posição preferida e notas (ainda
-como texto livre — a troca por nota em estrelas e posições fixas
-multi-seleção está especificada em `ficha-jogador.md`, pendente de mudança
-no backend) e pode inativar/reativar o jogador nesta pelada.
+`ficha-jogador.md`). Administrador edita posição preferida (ainda texto
+livre — a troca por posições fixas multi-seleção está especificada em
+`ficha-jogador.md`, pendente de implementação) e a nota de habilidade em
+estrelas, e pode inativar/reativar o jogador nesta pelada.

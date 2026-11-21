@@ -16,7 +16,7 @@ export interface Member {
   email: string | null;
   role: MemberRole;
   preferred_position: string | null;
-  notes: string | null;
+  skill_rating: number | null;
   status: MemberStatus;
   created_at: string;
 }

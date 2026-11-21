@@ -5,6 +5,7 @@ import { IonBadge, IonButton, IonCard, IonCardContent, IonIcon, IonInput, IonSpi
 import { arrowBackOutline, idCardOutline } from 'ionicons/icons';
 
 import AppShell from '../../shared/components/AppShell.vue';
+import StarRating from '../../shared/components/StarRating.vue';
 import * as peladasApi from '../api';
 import type { Member } from '../types';
 
@@ -16,7 +17,7 @@ const isLoading = ref(true);
 const isSubmitting = ref(false);
 
 const preferredPosition = ref('');
-const notes = ref('');
+const skillRating = ref<number | null>(null);
 
 const toastMessage = ref('');
 const toastOpen = ref(false);
@@ -44,7 +45,7 @@ async function loadMember() {
     }
     member.value = found;
     preferredPosition.value = found.preferred_position ?? '';
-    notes.value = found.notes ?? '';
+    skillRating.value = found.skill_rating;
   } catch {
     notify('Não foi possível carregar os dados do jogador.');
   } finally {
@@ -58,7 +59,7 @@ async function saveDetails() {
   try {
     const updated = await peladasApi.updateMember(props.id, member.value.id, {
       preferred_position: preferredPosition.value.trim() || undefined,
-      notes: notes.value.trim() || undefined,
+      skill_rating: skillRating.value ?? undefined,
     });
     member.value = updated;
     notify('Dados atualizados.');
@@ -139,15 +140,16 @@ onMounted(loadMember);
         <ion-card class="feature-card">
           <ion-card-content>
             <div class="section-kicker"><ion-icon :icon="idCardOutline" /> NESTA PELADA</div>
-            <h2>Posição e notas</h2>
+            <h2>Posição e nota</h2>
             <form novalidate @submit.prevent="saveDetails">
               <div class="field">
                 <label for="detail-position">Posição preferida</label>
                 <ion-input id="detail-position" v-model="preferredPosition" fill="outline" placeholder="Goleiro" />
               </div>
               <div class="field">
-                <label for="detail-notes">Notas</label>
-                <ion-input id="detail-notes" v-model="notes" fill="outline" placeholder="Usado no sorteio" />
+                <label>Nota de habilidade</label>
+                <star-rating v-model="skillRating" />
+                <p class="rating-hint">Clique numa estrela para avaliar — meia estrela na metade esquerda do ícone.</p>
               </div>
               <ion-button type="submit" expand="block" class="form-action" :disabled="isSubmitting">Salvar</ion-button>
             </form>
@@ -263,6 +265,11 @@ onMounted(loadMember);
   font-weight: 700;
   text-transform: none;
   letter-spacing: 0;
+}
+.rating-hint {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: #8a988d;
 }
 @media (max-width: 950px) {
   .detail-grid {

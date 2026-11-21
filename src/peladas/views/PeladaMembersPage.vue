@@ -5,6 +5,7 @@ import { IonBadge, IonButton, IonCard, IonCardContent, IonIcon, IonInput, IonSpi
 import { arrowBackOutline, informationCircleOutline, peopleOutline, personAddOutline } from 'ionicons/icons';
 
 import AppShell from '../../shared/components/AppShell.vue';
+import StarRating from '../../shared/components/StarRating.vue';
 import * as peladasApi from '../api';
 import type { LinkRequest, Member } from '../types';
 
@@ -20,7 +21,7 @@ const name = ref('');
 const phone = ref('');
 const email = ref('');
 const preferredPosition = ref('');
-const notes = ref('');
+const skillRating = ref<number | null>(null);
 const isSubmitting = ref(false);
 
 const toastMessage = ref('');
@@ -57,7 +58,7 @@ function resetForm() {
   phone.value = '';
   email.value = '';
   preferredPosition.value = '';
-  notes.value = '';
+  skillRating.value = null;
 }
 
 async function addMember() {
@@ -71,7 +72,7 @@ async function addMember() {
       phone: phone.value.trim() || undefined,
       email: email.value.trim() || undefined,
       preferred_position: preferredPosition.value.trim() || undefined,
-      notes: notes.value.trim() || undefined,
+      skill_rating: skillRating.value ?? undefined,
     });
     members.value = [...members.value, member];
     resetForm();
@@ -154,7 +155,7 @@ onMounted(async () => {
                     <th class="name-col">Nome</th>
                     <th class="role-col">Papel</th>
                     <th>Posição</th>
-                    <th>Notas</th>
+                    <th>Nota</th>
                     <th class="actions-col">Detalhes</th>
                   </tr>
                 </thead>
@@ -169,10 +170,7 @@ onMounted(async () => {
                     </td>
                     <td>{{ member.role }}</td>
                     <td>{{ member.preferred_position || '—' }}</td>
-                    <td>
-                      <span v-if="member.notes" class="member-notes">{{ member.notes }}</span>
-                      <span v-else class="member-notes muted">—</span>
-                    </td>
+                    <td><star-rating :model-value="member.skill_rating" readonly size="small" /></td>
                     <td class="actions-col">
                       <ion-button
                         fill="clear"
@@ -220,8 +218,8 @@ onMounted(async () => {
                 <ion-input id="member-position" v-model="preferredPosition" fill="outline" placeholder="Goleiro" />
               </div>
               <div class="field">
-                <label for="member-notes">Notas (opcional)</label>
-                <ion-input id="member-notes" v-model="notes" fill="outline" placeholder="Usado no sorteio" />
+                <label>Nota de habilidade (opcional)</label>
+                <star-rating v-model="skillRating" />
               </div>
               <ion-button type="submit" expand="block" class="form-action" :disabled="isSubmitting"
                 >Adicionar jogador</ion-button
@@ -338,9 +336,6 @@ section {
 .member-name ion-badge {
   flex-shrink: 0;
   white-space: nowrap;
-}
-.member-notes {
-  color: #68766c;
 }
 .name-col {
   width: 28%;
