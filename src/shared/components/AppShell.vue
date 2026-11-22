@@ -11,43 +11,40 @@ import {
   IonList,
   IonMenu,
   IonMenuButton,
+  IonNote,
   IonPage,
+  IonPopover,
   IonSplitPane,
   IonTitle,
   IonToolbar,
 } from '@ionic/vue';
-import {
-  calendarOutline,
-  cashOutline,
-  footballOutline,
-  gridOutline,
-  logOutOutline,
-  peopleOutline,
-  statsChartOutline,
-  timeOutline,
-} from 'ionicons/icons';
+import { calendarOutline, cashOutline, footballOutline, gridOutline, logOutOutline, timeOutline } from 'ionicons/icons';
 
 import { useAuth } from '../../auth/useAuth';
+import { initialsFor } from '../utils/initials';
 
 const router = useRouter();
 const route = useRoute();
-const { logout } = useAuth();
+const { currentUserName, logout } = useAuth();
 
 const navItems = [
   { label: 'Início', icon: gridOutline, routeName: 'Home' },
   { label: 'Peladas', icon: footballOutline, routeName: 'Peladas' },
-  { label: 'Agenda', icon: calendarOutline },
-  { label: 'Presença', icon: peopleOutline },
-  { label: 'Times', icon: statsChartOutline },
-  { label: 'Histórico', icon: timeOutline },
-  { label: 'Financeiro', icon: cashOutline },
+  { label: 'Agenda', icon: calendarOutline, routeName: 'Agenda' },
+  { label: 'Histórico', icon: timeOutline, disabled: true },
+  { label: 'Financeiro', icon: cashOutline, disabled: true },
 ];
+
+const displayName = computed(() => currentUserName.value ?? 'Minha conta');
+const profilePopover = ref<InstanceType<typeof IonPopover> | null>(null);
 
 const routeToLabel: Record<string, string> = {
   Home: 'Início',
   Peladas: 'Peladas',
   PeladaMembers: 'Peladas',
   PeladaMemberDetail: 'Peladas',
+  Agenda: 'Agenda',
+  PeladaSchedule: 'Agenda',
 };
 
 const manualSelection = ref<string | null>(null);
@@ -61,6 +58,7 @@ watch(
 );
 
 function selectItem(item: (typeof navItems)[number]) {
+  if (item.disabled) return;
   if (item.routeName) {
     router.push({ name: item.routeName });
     return;
@@ -69,6 +67,7 @@ function selectItem(item: (typeof navItems)[number]) {
 }
 
 async function handleLogout() {
+  await profilePopover.value?.$el.dismiss();
   await logout();
   router.replace({ name: 'Login' });
 }
@@ -89,24 +88,40 @@ async function handleLogout() {
               <ion-item
                 v-for="item in navItems"
                 :key="item.label"
-                button
+                :button="!item.disabled"
+                :disabled="item.disabled"
                 :detail="false"
                 :class="{ selected: selected === item.label }"
                 @click="selectItem(item)"
               >
                 <ion-icon slot="start" :icon="item.icon" />
                 <ion-label>{{ item.label }}</ion-label>
+                <ion-note v-if="item.disabled" slot="end">Em breve</ion-note>
               </ion-item>
             </ion-list>
             <div class="sidebar-bottom">
-              <ion-item button lines="none" :detail="false" @click="handleLogout">
-                <ion-icon slot="start" :icon="logOutOutline" />
-                <ion-label>Sair</ion-label>
-              </ion-item>
-              <div class="profile">
-                <div class="avatar">GP</div>
-                <div><strong>Gira Pelada</strong><small>Área do usuário</small></div>
-              </div>
+              <button id="profile-trigger" type="button" class="profile">
+                <div class="avatar">{{ initialsFor(displayName) }}</div>
+                <div>
+                  <strong>{{ displayName }}</strong><small>Clique para sair</small>
+                </div>
+              </button>
+              <ion-popover
+                ref="profilePopover"
+                trigger="profile-trigger"
+                trigger-action="click"
+                side="top"
+                alignment="start"
+              >
+                <ion-content>
+                  <ion-list lines="none">
+                    <ion-item button :detail="false" @click="handleLogout">
+                      <ion-icon slot="start" :icon="logOutOutline" />
+                      <ion-label>Sair</ion-label>
+                    </ion-item>
+                  </ion-list>
+                </ion-content>
+              </ion-popover>
             </div>
           </div>
         </ion-content>

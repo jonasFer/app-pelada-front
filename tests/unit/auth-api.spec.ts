@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { login, register, forgotPassword, resetPassword } from '@/auth/api';
+import { getCurrentUser, login, register, forgotPassword, resetPassword } from '@/auth/api';
 import { ApiError } from '@/shared/http-errors';
 
 function jsonResponse(status: number, body: unknown) {
@@ -78,5 +78,22 @@ describe('auth api', () => {
     vi.mocked(fetch).mockResolvedValue(jsonResponse(400, { message: 'Invalid or expired reset token.' }));
 
     await expect(resetPassword({ token: 't', new_password: '12345678' })).rejects.toMatchObject({ status: 400 });
+  });
+
+  test('getCurrentUser returns the logged-in user', async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      jsonResponse(200, { id: '1', name: 'Jogador Exemplo', email: 'jogador@example.com' }),
+    );
+
+    const user = await getCurrentUser();
+
+    expect(user).toEqual({ id: '1', name: 'Jogador Exemplo', email: 'jogador@example.com' });
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/api/me'), expect.objectContaining({ method: 'GET' }));
+  });
+
+  test('getCurrentUser throws ApiError on an expired/invalid token (401)', async () => {
+    vi.mocked(fetch).mockResolvedValue(jsonResponse(401, { message: 'Expired token.' }));
+
+    await expect(getCurrentUser()).rejects.toMatchObject({ status: 401 });
   });
 });

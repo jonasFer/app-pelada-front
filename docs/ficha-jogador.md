@@ -30,16 +30,25 @@ no backend).
   `4.0` (float) — qualquer nota inteira (`0`, `1`, `2`, `3`, `4`, `5`) era
   rejeitada com `422`. Corrigido deixando todos os 11 valores como float.
 
-## Posições (`preferred_positions`) — ainda não implementado
+## Posições (`preferred_positions`) — frontend implementado, backend pendente
 
 - Lista fixa de posições, **multi-seleção** (um jogador pode ter mais de
   uma): Goleiro, Zagueiro, Lateral Direito, Lateral Esquerdo, Volante,
-  Meia, Atacante, Qualquer posição.
+  Meia, Atacante, Qualquer posição. Lista fixa no código, em
+  `src/peladas/positions.ts`.
 - Campo passa de string única (`preferred_position`) para lista
   (`preferred_positions: ["Lateral Direito", "Meia"]`).
-- Lista fixa no código (frontend e backend), não cadastrada pelo usuário.
-- Contrato proposto em `backend/docs/peladas.md`, seção "Posições do
-  jogador" — falta implementar nos dois lados.
+- Interface: `src/shared/components/PositionsSelect.vue` (checkboxes),
+  usado no formulário de cadastro (`PeladaMembersPage.vue`) e na ficha do
+  jogador (`PeladaMemberDetailPage.vue`, editável), e também na tabela de
+  jogadores como lista separada por vírgula.
+- **Pendente:** o backend ainda só aceita/retorna `preferred_position`
+  (string). O frontend já envia/espera `preferred_positions` (lista)
+  seguindo o contrato proposto em `backend/docs/peladas.md`, seção
+  "Posições do jogador" — isso vai falhar contra a API real até o backend
+  migrar para o novo contrato. Não testado ponta a ponta contra o backend
+  real ainda (ver `agent_docs/engineering-standards.md`, só foi validado
+  com lint/tipos no frontend).
 
 ## Foto do jogador
 

@@ -22,16 +22,33 @@ describe('useAuth', () => {
     vi.unstubAllGlobals();
   });
 
-  test('login stores the token and marks the user as authenticated', async () => {
+  test('login stores the token, marks the user as authenticated and fetches the current user', async () => {
     const { tokenStorage } = await import('@/auth/token-storage');
     const { useAuth } = await import('@/auth/useAuth');
-    vi.mocked(fetch).mockResolvedValue(jsonResponse(200, { token: 'abc123' }));
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(jsonResponse(200, { token: 'abc123' }))
+      .mockResolvedValueOnce(jsonResponse(200, { id: '1', name: 'Jogador Exemplo', email: 'jogador@example.com' }));
 
     const auth = useAuth();
     await auth.login('jogador@example.com', 'senha1234');
 
     expect(auth.isAuthenticated.value).toBe(true);
+    expect(auth.currentUserId.value).toBe('1');
+    expect(auth.currentUserName.value).toBe('Jogador Exemplo');
     expect(tokenStorage.set).toHaveBeenCalledWith('abc123');
+  });
+
+  test('login keeps currentUserName empty if GET /api/me fails', async () => {
+    const { useAuth } = await import('@/auth/useAuth');
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(jsonResponse(200, { token: 'abc123' }))
+      .mockResolvedValueOnce(new Response(null, { status: 500 }));
+
+    const auth = useAuth();
+    await auth.login('jogador@example.com', 'senha1234');
+
+    expect(auth.isAuthenticated.value).toBe(true);
+    expect(auth.currentUserName.value).toBeNull();
   });
 
   test('login rejects and does not persist a token on invalid credentials', async () => {

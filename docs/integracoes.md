@@ -19,13 +19,18 @@ listar pelada, entrar com código de convite, pedir e aprovar/rejeitar
 vínculo, cadastrar/listar/editar/inativar jogador. Falta só rodada/
 presença/papel `STAFF`, que dependem da Agenda.
 
+Compartilhamento do convite hoje é só mensagem de texto com o código
+(`buildInviteMessage`, `PeladasListPage.vue`) — quem recebe digita o código
+manualmente em `joinWithCode`. Link direto (clicar e já entrar na pelada,
+com redirect de login/cadastro) está especificado em
+`convite-link-direto.md`, nada implementado ainda.
+
 ## Agenda da pelada (dia, local, horário)
 
-Especificado em `agenda-pelada.md`, nada implementado ainda. Falta: o
-backend aceitar/retornar `schedule` (dia da semana, horário de início/fim,
-local) em `POST /api/peladas` e expor um endpoint de edição da pelada
-(hoje só membros têm `PATCH`); no frontend, criar a tela de detalhes/
-agenda da pelada.
+Implementado nos dois lados — ver `agenda-pelada.md`. `PATCH /api/peladas/{id}`
+aceita/retorna `schedule`; tela `PeladaSchedulePage.vue`
+(`/peladas/:id/agenda`) no frontend. Ainda não testado ponta a ponta contra
+o backend real.
 
 ## Dados da Home
 

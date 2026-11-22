@@ -14,11 +14,13 @@ import {
   IonSpinner,
   IonToast,
 } from '@ionic/vue';
-import { addCircleOutline, footballOutline, keyOutline } from 'ionicons/icons';
+import { addCircleOutline, footballOutline, keyOutline, shareOutline } from 'ionicons/icons';
 
 import AppShell from '../../shared/components/AppShell.vue';
 import * as peladasApi from '../api';
 import { ApiError } from '../../shared/http-errors';
+import { buildInviteMessage } from '../invite-message';
+import { formatSchedule } from '../schedule';
 import type { JoinCandidate, Pelada } from '../types';
 
 const router = useRouter();
@@ -113,6 +115,26 @@ async function requestLink(candidate: JoinCandidate) {
   }
 }
 
+async function shareInvite(pelada: Pelada) {
+  const message = buildInviteMessage(pelada);
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ text: message });
+    } catch {
+      // usuário cancelou o compartilhamento nativo; nada a fazer
+    }
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(message);
+    notify('Mensagem copiada! Cole no WhatsApp ou onde quiser enviar.');
+  } catch {
+    notify(`Não foi possível copiar. Código de convite: ${pelada.invite_code}`);
+  }
+}
+
 onMounted(loadPeladas);
 </script>
 
@@ -144,8 +166,18 @@ onMounted(loadPeladas);
               >
                 <ion-label>
                   <h3>{{ pelada.name }}</h3>
+                  <p v-if="pelada.schedule">{{ formatSchedule(pelada.schedule) }}</p>
                   <p>Código de convite: {{ pelada.invite_code }}</p>
                 </ion-label>
+                <ion-button
+                  slot="end"
+                  fill="clear"
+                  size="small"
+                  :aria-label="`Compartilhar convite de ${pelada.name}`"
+                  @click.stop.prevent="shareInvite(pelada)"
+                >
+                  <ion-icon slot="icon-only" :icon="shareOutline" />
+                </ion-button>
               </ion-item>
             </ion-list>
           </ion-card-content>
@@ -240,6 +272,11 @@ onMounted(loadPeladas);
   --color: #19251d;
   --border-radius: 11px;
   margin-bottom: 10px;
+}
+.peladas-list ion-item ion-button {
+  margin: 0;
+  --color: #17633a;
+  font-size: 18px;
 }
 .candidates ion-item {
   --background: #f7f9f4;

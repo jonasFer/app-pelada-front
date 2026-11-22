@@ -56,16 +56,23 @@ podem ser cadastrados, etc.) só sem esse resumo.
   cadastro mas é um fluxo separado (ver `docs/README.md`, "Escopo
   planejado").
 
-## Pendências antes de implementar
+## Status — implementado nos dois lados
 
-- **Backend:** `POST /api/peladas` e `PATCH` (ainda não existe endpoint de
-  edição da pelada em si, só de membros) precisam aceitar/retornar
-  `schedule: { weekday, start_time, end_time, place }`. Ver
-  `backend/docs/peladas.md` — combinar o contrato final (nome dos campos,
-  validação de `end_time > start_time`, se `place` tem limite de
-  tamanho) com o backend antes de codar o frontend.
-- **Frontend:** não existe ainda a tela de "detalhes/agenda da pelada"
-  nem o endpoint de edição para ela escrever — a resposta do usuário foi
-  manter o cadastro de agenda **fora** do formulário de criar pelada
-  (`PeladasListPage.vue`), então essa tela é trabalho novo, não um ajuste
-  no formulário existente.
+- **Backend:** `PATCH /api/peladas/{id}` aceita/retorna `schedule`
+  (`weekday`, `start_time`, `end_time`, `place`), protegido por
+  `PeladaVoter::ADMIN`; `POST`/`GET` também serializam `schedule`. Regra
+  "todos ou nenhum" e `end_time > start_time` validadas no backend
+  (`ScheduleRequest`, `Pelada::setSchedule()`/`clearSchedule()`).
+- **Frontend:** tela dedicada `PeladaSchedulePage.vue`
+  (`/peladas/:id/agenda`), acessada pelo botão "Definir agenda"/"Editar
+  agenda" no topo de `PeladaMembersPage.vue` — mantida fora do formulário
+  de criar pelada, como decidido. Resumo ("Toda quinta-feira, 19h às 21h ·
+  Quadra da Orla") exibido em `PeladasListPage.vue` e `PeladaMembersPage.vue`
+  via `formatSchedule` (`src/peladas/schedule.ts`). Chamada de API em
+  `peladasApi.updatePeladaSchedule` (`src/peladas/api.ts`).
+- Validação de `end_time > start_time` também replicada no frontend
+  (`PeladaSchedulePage.vue`) para feedback imediato, mas a validação que
+  vale é a do backend.
+- Não testado ponta a ponta contra o backend real ainda — só validado com
+  lint/tipos e teste unitário de `updatePeladaSchedule`
+  (`tests/unit/peladas-api.spec.ts`).

@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { IonBadge, IonButton, IonCard, IonCardContent, IonIcon, IonInput, IonSpinner, IonToast } from '@ionic/vue';
+import { IonBadge, IonButton, IonCard, IonCardContent, IonIcon, IonSpinner, IonToast, onIonViewWillEnter } from '@ionic/vue';
 import { arrowBackOutline, idCardOutline } from 'ionicons/icons';
 
 import AppShell from '../../shared/components/AppShell.vue';
+import PositionsSelect from '../../shared/components/PositionsSelect.vue';
 import StarRating from '../../shared/components/StarRating.vue';
+import { initialsFor } from '../../shared/utils/initials';
 import * as peladasApi from '../api';
 import type { Member } from '../types';
 
@@ -16,17 +18,13 @@ const member = ref<Member | null>(null);
 const isLoading = ref(true);
 const isSubmitting = ref(false);
 
-const preferredPosition = ref('');
+const preferredPositions = ref<string[]>([]);
 const skillRating = ref<number | null>(null);
 
 const toastMessage = ref('');
 const toastOpen = ref(false);
 
-const initials = computed(() => {
-  if (!member.value) return '';
-  const parts = member.value.name.trim().split(/\s+/);
-  return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase();
-});
+const initials = computed(() => (member.value ? initialsFor(member.value.name) : ''));
 
 function notify(message: string) {
   toastMessage.value = message;
@@ -44,7 +42,7 @@ async function loadMember() {
       return;
     }
     member.value = found;
-    preferredPosition.value = found.preferred_position ?? '';
+    preferredPositions.value = found.preferred_positions;
     skillRating.value = found.skill_rating;
   } catch {
     notify('Não foi possível carregar os dados do jogador.');
@@ -58,7 +56,7 @@ async function saveDetails() {
   isSubmitting.value = true;
   try {
     const updated = await peladasApi.updateMember(props.id, member.value.id, {
-      preferred_position: preferredPosition.value.trim() || undefined,
+      preferred_positions: preferredPositions.value,
       skill_rating: skillRating.value ?? undefined,
     });
     member.value = updated;
@@ -80,7 +78,7 @@ async function toggleStatus() {
   }
 }
 
-onMounted(loadMember);
+onIonViewWillEnter(loadMember);
 </script>
 
 <template>
@@ -143,8 +141,8 @@ onMounted(loadMember);
             <h2>Posição e nota</h2>
             <form novalidate @submit.prevent="saveDetails">
               <div class="field">
-                <label for="detail-position">Posição preferida</label>
-                <ion-input id="detail-position" v-model="preferredPosition" fill="outline" placeholder="Goleiro" />
+                <label>Posições preferidas</label>
+                <positions-select v-model="preferredPositions" />
               </div>
               <div class="field">
                 <label>Nota de habilidade</label>

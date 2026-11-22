@@ -1,7 +1,22 @@
-import { postJson } from '../shared/http';
+import { getJson, postJson } from '../shared/http';
 
 interface TokenResponse {
   token: string;
+}
+
+export interface CurrentUser {
+  id: string;
+  name: string;
+  email: string;
+}
+
+/**
+ * Depende de `GET /api/me`, que ainda não existe no backend — ver
+ * `docs/perfil-usuario.md`. Até existir, as chamadas falham e quem chama
+ * trata o erro silenciosamente.
+ */
+export function getCurrentUser(): Promise<CurrentUser> {
+  return getJson<CurrentUser>('/api/me');
 }
 
 export function register(params: { name: string; email: string; password: string }): Promise<TokenResponse> {

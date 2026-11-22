@@ -1,26 +1,53 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { IonBadge, IonButton, IonCard, IonCardContent, IonIcon, IonInput, IonSpinner, IonToast } from '@ionic/vue';
-import { arrowBackOutline, informationCircleOutline, peopleOutline, personAddOutline } from 'ionicons/icons';
+import {
+  IonBadge,
+  IonButton,
+  IonCard,
+  IonCardContent,
+  IonIcon,
+  IonInput,
+  IonSpinner,
+  IonToast,
+  onIonViewWillEnter,
+} from '@ionic/vue';
+import {
+  arrowBackOutline,
+  calendarOutline,
+  informationCircleOutline,
+  peopleOutline,
+  personAddOutline,
+  settingsOutline,
+} from 'ionicons/icons';
 
+import { useAuth } from '../../auth/useAuth';
 import AppShell from '../../shared/components/AppShell.vue';
+import PositionsSelect from '../../shared/components/PositionsSelect.vue';
 import StarRating from '../../shared/components/StarRating.vue';
+import { initialsFor } from '../../shared/utils/initials';
 import * as peladasApi from '../api';
-import type { LinkRequest, Member } from '../types';
+import { isAdminMembership, resolveSelfMembership } from '../membership';
+import { formatSchedule } from '../schedule';
+import type { LinkRequest, Member, Pelada } from '../types';
 
 const props = defineProps<{ id: string }>();
 const router = useRouter();
+const { currentUserId } = useAuth();
 
+const pelada = ref<Pelada | null>(null);
 const members = ref<Member[]>([]);
 const linkRequests = ref<LinkRequest[]>([]);
-const canManageLinkRequests = ref(true);
 const isLoading = ref(true);
+
+const canManageLinkRequests = computed(() =>
+  isAdminMembership(resolveSelfMembership(members.value, currentUserId.value)),
+);
 
 const name = ref('');
 const phone = ref('');
 const email = ref('');
-const preferredPosition = ref('');
+const preferredPositions = ref<string[]>([]);
 const skillRating = ref<number | null>(null);
 const isSubmitting = ref(false);
 
@@ -30,6 +57,14 @@ const toastOpen = ref(false);
 function notify(message: string) {
   toastMessage.value = message;
   toastOpen.value = true;
+}
+
+async function loadPelada() {
+  try {
+    pelada.value = await peladasApi.getPelada(props.id);
+  } catch {
+    notify('Não foi possível carregar os dados da pelada.');
+  }
 }
 
 async function loadMembers() {
@@ -44,12 +79,13 @@ async function loadMembers() {
 }
 
 async function loadLinkRequests() {
+  if (!canManageLinkRequests.value) return;
+
   try {
     linkRequests.value = await peladasApi.listLinkRequests(props.id);
-    canManageLinkRequests.value = true;
   } catch {
-    // só admins veem pedidos de vínculo; 403 aqui é esperado para quem não é admin
-    canManageLinkRequests.value = false;
+    // só admins veem pedidos de vínculo; 403 aqui seria inesperado, já que
+    // canManageLinkRequests só é true quando o próprio membro é admin.
   }
 }
 
@@ -57,7 +93,7 @@ function resetForm() {
   name.value = '';
   phone.value = '';
   email.value = '';
-  preferredPosition.value = '';
+  preferredPositions.value = [];
   skillRating.value = null;
 }
 
@@ -71,7 +107,7 @@ async function addMember() {
       name: trimmedName,
       phone: phone.value.trim() || undefined,
       email: email.value.trim() || undefined,
-      preferred_position: preferredPosition.value.trim() || undefined,
+      preferred_positions: preferredPositions.value.length > 0 ? preferredPositions.value : undefined,
       skill_rating: skillRating.value ?? undefined,
     });
     members.value = [...members.value, member];
@@ -103,7 +139,8 @@ async function reject(request: LinkRequest) {
   }
 }
 
-onMounted(async () => {
+onIonViewWillEnter(async () => {
+  await loadPelada();
   await loadMembers();
   await loadLinkRequests();
 });
@@ -119,6 +156,19 @@ onMounted(async () => {
         <span class="eyebrow">JOGADORES</span>
         <h1>Gerenciar jogadores</h1>
         <p>Cadastre jogadores sem conta, acompanhe quem já se vinculou e revise pedidos de vínculo.</p>
+        <p v-if="pelada?.schedule" class="schedule-summary">
+          <ion-icon :icon="calendarOutline" /> {{ formatSchedule(pelada.schedule) }}
+        </p>
+      </div>
+      <div class="header-actions">
+        <ion-button fill="outline" size="small" :router-link="`/peladas/${id}/agenda`">
+          <ion-icon slot="start" :icon="calendarOutline" />
+          {{ pelada?.schedule ? 'Editar agenda' : 'Definir agenda' }}
+        </ion-button>
+        <ion-button fill="outline" size="small" :router-link="`/peladas/${id}/configuracoes`">
+          <ion-icon slot="start" :icon="settingsOutline" />
+          Configurações
+        </ion-button>
       </div>
     </header>
 
@@ -161,17 +211,20 @@ onMounted(async () => {
                 </thead>
                 <tbody>
                   <tr v-for="member in members" :key="member.id">
-                    <td>
+                    <td data-label="Nome">
                       <div class="member-name">
-                        {{ member.name }}
+                        <span class="avatar">{{ initialsFor(member.name) }}</span>
+                        <span class="member-name-text">{{ member.name }}</span>
                         <ion-badge v-if="!member.user_id" color="medium">Sem conta</ion-badge>
                         <ion-badge v-if="member.status === 'INACTIVE'" color="warning">Inativo</ion-badge>
                       </div>
                     </td>
-                    <td>{{ member.role }}</td>
-                    <td>{{ member.preferred_position || '—' }}</td>
-                    <td><star-rating :model-value="member.skill_rating" readonly size="small" /></td>
-                    <td class="actions-col">
+                    <td data-label="Papel">{{ member.role }}</td>
+                    <td data-label="Posição">
+                      {{ member.preferred_positions.length > 0 ? member.preferred_positions.join(', ') : '—' }}
+                    </td>
+                    <td data-label="Nota"><star-rating :model-value="member.skill_rating" readonly size="small" /></td>
+                    <td class="actions-col" data-label="Detalhes">
                       <ion-button
                         fill="clear"
                         size="small"
@@ -214,8 +267,8 @@ onMounted(async () => {
                 />
               </div>
               <div class="field">
-                <label for="member-position">Posição preferida (opcional)</label>
-                <ion-input id="member-position" v-model="preferredPosition" fill="outline" placeholder="Goleiro" />
+                <label>Posições preferidas (opcional)</label>
+                <positions-select v-model="preferredPositions" />
               </div>
               <div class="field">
                 <label>Nota de habilidade (opcional)</label>
@@ -237,6 +290,10 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
 .back-link {
   display: flex;
   width: fit-content;
@@ -253,6 +310,15 @@ onMounted(async () => {
   cursor: pointer;
 }
 .back-link:hover {
+  color: #17633a;
+}
+.schedule-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 650;
   color: #17633a;
 }
 section {
@@ -333,12 +399,27 @@ section {
   font-weight: 700;
   color: #19251d;
 }
+.member-name .avatar {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #dce9d7;
+  color: #17633a;
+  font-size: 12px;
+  font-weight: 800;
+}
+.member-name-text {
+  overflow-wrap: break-word;
+}
 .member-name ion-badge {
   flex-shrink: 0;
   white-space: nowrap;
 }
 .name-col {
-  width: 28%;
+  width: 32%;
 }
 .role-col {
   width: 90px;
@@ -379,9 +460,59 @@ section {
   text-transform: none;
   letter-spacing: 0;
 }
-@media (max-width: 950px) {
+/*
+ * O breakpoint de 2 colunas precisa de mais do que os 950px "de livro":
+ * a partir de 768px o menu lateral (ion-split-pane when="md") fica fixo e
+ * consome ~280px de largura real, então a área de conteúdo fica mais
+ * estreita que a viewport — sem essa folga o card "Adicionar jogador"
+ * ficava sobreposto ao card "Jogadores" antes de empilhar.
+ */
+@media (max-width: 1180px) {
   .members-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .members-table thead {
+    display: none;
+  }
+  .members-table,
+  .members-table tbody,
+  .members-table tr,
+  .members-table td {
+    display: block;
+    width: 100%;
+  }
+  .members-table tbody tr {
+    margin-bottom: 12px;
+    border: 1px solid #e1e7df;
+    border-radius: 11px;
+    padding: 4px 12px;
+  }
+  .members-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+  }
+  .members-table td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    font-weight: 800;
+    color: #8a988d;
+  }
+  .members-table td[data-label='Nome'] {
+    justify-content: flex-start;
+  }
+  .members-table td[data-label='Nome']::before {
+    display: none;
+  }
+  .actions-col {
+    justify-content: flex-end !important;
   }
 }
 </style>
