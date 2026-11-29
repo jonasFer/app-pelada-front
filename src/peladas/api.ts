@@ -56,7 +56,14 @@ export function listMembers(peladaId: string): Promise<Member[]> {
 
 export function addMember(
   peladaId: string,
-  params: { name: string; phone?: string; email?: string; preferred_positions?: string[]; skill_rating?: number },
+  params: {
+    name: string;
+    phone?: string;
+    email?: string;
+    preferred_positions?: string[];
+    skill_rating?: number;
+    is_monthly_member?: boolean;
+  },
 ): Promise<Member> {
   return postJson<Member>(`/api/peladas/${peladaId}/members`, params);
 }
@@ -70,6 +77,7 @@ export function updateMember(
     email: string;
     preferred_positions: string[];
     skill_rating: number;
+    is_monthly_member: boolean;
     status: 'ACTIVE' | 'INACTIVE';
   }>,
 ): Promise<Member> {
@@ -78,6 +86,10 @@ export function updateMember(
 
 export function joinPelada(inviteCode: string): Promise<JoinResult> {
   return postJson<JoinResult>('/api/peladas/join', { invite_code: inviteCode });
+}
+
+export function previewInvite(inviteCode: string): Promise<{ id: string; name: string }> {
+  return getJson<{ id: string; name: string }>(`/api/convites/${encodeURIComponent(inviteCode)}`, { auth: false });
 }
 
 export function createLinkRequest(peladaId: string, memberId: string): Promise<LinkRequest> {

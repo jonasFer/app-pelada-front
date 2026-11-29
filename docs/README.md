@@ -13,7 +13,7 @@ O Gira Pelada usa Vue 3, Ionic Vue e TypeScript. O mesmo frontend foi preparado 
 - [Configurações da pelada](configuracoes-pelada.md): editar nome e futuras configurações — frontend implementado, backend pendente.
 - [Rodada da semana](rodada-semana.md): presença e sorteio de times — implementado (Fases 1, 2 e 3).
 - [Perfil do usuário logado](perfil-usuario.md): nome no menu + sair — implementado.
-- [Link direto de convite](convite-link-direto.md): deep link que entra na pelada automaticamente, com redirect de login/cadastro — especificação, ainda não implementado.
+- [Link direto de convite](convite-link-direto.md): prévia pública e ingresso após confirmação, com retorno após login/cadastro — implementado na web/PWA.
 
 ## Escopo planejado
 

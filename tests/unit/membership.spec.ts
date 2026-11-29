@@ -13,6 +13,7 @@ function member(overrides: Partial<Member> = {}): Member {
     role: 'PLAYER',
     preferred_positions: [],
     skill_rating: null,
+    is_monthly_member: false,
     status: 'ACTIVE',
     created_at: '2026-01-01',
     ...overrides,

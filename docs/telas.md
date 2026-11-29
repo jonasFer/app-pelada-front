@@ -18,22 +18,22 @@ que o usuário recebe (envio de e-mail ainda não implementado no backend).
 
 Rota protegida: exige sessão (redireciona para `/login` sem token).
 
-O menu lateral apresenta Início, Peladas, Agenda, Presença, Times,
-Histórico e Financeiro. No celular, ele abre pelo botão no topo. Apenas o
-item **Peladas** navega de fato (para `/peladas`); os demais ainda só
-destacam o item selecionado.
+O menu lateral navega para Início, Peladas e Agenda. Financeiro aparece
+somente para quem administra alguma pelada; Histórico permanece desabilitado.
 
-O painel mostra duas peladas demonstrativas, com:
+A Home lista as peladas reais do usuário e, para a selecionada, consulta
+membros, próxima rodada e cobranças do mês. Mostra horário, local, vagas,
+presença própria e avisos de presença ou pagamento pendente. Confirmar ou
+recusar presença chama a API. Sem peladas ou sem agenda, mostra orientações.
+O card de última partida foi retirado até o Histórico existir. "Sair"
+encerra a sessão e volta para `/login`.
 
-- Próxima pelada: horário, local, vagas e presença.
-- Última pelada: placar, partidas, gols e destaque.
-- Avisos: presença pendente e mensalidade em aberto, quando aplicáveis.
-- Acessos rápidos: presença, times e financeiro.
+## Convite direto — `/convite/:code`
 
-A confirmação de presença altera apenas o estado da página. Atalhos de
-acesso rápido ainda não têm telas de destino. O texto “Dados de
-demonstração” identifica esse estado para quem estiver avaliando a
-interface. "Sair" encerra a sessão de verdade e volta para `/login`.
+A rota pública mostra o nome da pelada. O usuário só tenta entrar após clicar
+em **Entrar na pelada**; se precisar se autenticar, volta ao mesmo convite
+após login/cadastro e confirma então. Cadastros compatíveis seguem o fluxo
+de pedido de vínculo, com aprovação do administrador.
 
 ## Peladas — `/peladas`
 

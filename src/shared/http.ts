@@ -3,7 +3,7 @@ import { token } from './session';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
 
-type HttpMethod = 'GET' | 'POST' | 'PATCH';
+type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT';
 
 interface RequestOptions {
   method: HttpMethod;
@@ -55,4 +55,8 @@ export function patchJson<T>(
   options: Omit<RequestOptions, 'method' | 'body'> = {},
 ): Promise<T> {
   return request<T>(path, { ...options, method: 'PATCH', body });
+}
+
+export function putJson<T>(path: string, body?: unknown): Promise<T> {
+  return request<T>(path, { method: 'PUT', body });
 }

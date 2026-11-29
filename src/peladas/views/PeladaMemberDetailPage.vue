@@ -1,7 +1,17 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { IonBadge, IonButton, IonCard, IonCardContent, IonIcon, IonSpinner, IonToast, onIonViewWillEnter } from '@ionic/vue';
+import {
+  IonBadge,
+  IonButton,
+  IonCard,
+  IonCardContent,
+  IonIcon,
+  IonSpinner,
+  IonToast,
+  IonToggle,
+  onIonViewWillEnter,
+} from '@ionic/vue';
 import { arrowBackOutline, idCardOutline } from 'ionicons/icons';
 
 import AppShell from '../../shared/components/AppShell.vue';
@@ -20,6 +30,7 @@ const isSubmitting = ref(false);
 
 const preferredPositions = ref<string[]>([]);
 const skillRating = ref<number | null>(null);
+const isMonthlyMember = ref(false);
 
 const toastMessage = ref('');
 const toastOpen = ref(false);
@@ -44,6 +55,7 @@ async function loadMember() {
     member.value = found;
     preferredPositions.value = found.preferred_positions;
     skillRating.value = found.skill_rating;
+    isMonthlyMember.value = found.is_monthly_member;
   } catch {
     notify('Não foi possível carregar os dados do jogador.');
   } finally {
@@ -58,6 +70,7 @@ async function saveDetails() {
     const updated = await peladasApi.updateMember(props.id, member.value.id, {
       preferred_positions: preferredPositions.value,
       skill_rating: skillRating.value ?? undefined,
+      is_monthly_member: isMonthlyMember.value,
     });
     member.value = updated;
     notify('Dados atualizados.');
@@ -148,6 +161,9 @@ onIonViewWillEnter(loadMember);
                 <label>Nota de habilidade</label>
                 <star-rating v-model="skillRating" />
                 <p class="rating-hint">Clique numa estrela para avaliar — meia estrela na metade esquerda do ícone.</p>
+              </div>
+              <div class="field">
+                <ion-toggle v-model="isMonthlyMember" justify="space-between">Mensalista</ion-toggle>
               </div>
               <ion-button type="submit" expand="block" class="form-action" :disabled="isSubmitting">Salvar</ion-button>
             </form>

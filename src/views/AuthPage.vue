@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { IonButton, IonContent, IonIcon, IonInput, IonPage, IonToast } from '@ionic/vue';
 import { eyeOffOutline, eyeOutline, footballOutline } from 'ionicons/icons';
 
 import { useAuth } from '../auth/useAuth';
 import { ApiError } from '../shared/http-errors';
+import { safeInviteRedirect } from '../peladas/invite-route';
 
 type Mode = 'login' | 'signup';
 const router = useRouter();
+const route = useRoute();
 const { login, register, forgotPassword } = useAuth();
 
 const mode = ref<Mode>('login');
@@ -56,7 +58,7 @@ async function submit() {
     } else {
       await login(email.value.trim(), password.value);
     }
-    router.replace({ name: 'Home' });
+    router.replace(safeInviteRedirect(route.query.redirect) ?? { name: 'Home' });
   } catch (error) {
     notify(messageForError(error, 'Não foi possível concluir. Tente novamente.'));
   } finally {

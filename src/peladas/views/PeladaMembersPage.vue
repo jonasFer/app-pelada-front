@@ -9,6 +9,7 @@ import {
   IonIcon,
   IonInput,
   IonSpinner,
+  IonToggle,
   IonToast,
   onIonViewWillEnter,
 } from '@ionic/vue';
@@ -49,6 +50,7 @@ const phone = ref('');
 const email = ref('');
 const preferredPositions = ref<string[]>([]);
 const skillRating = ref<number | null>(null);
+const isMonthlyMember = ref(false);
 const isSubmitting = ref(false);
 
 const toastMessage = ref('');
@@ -95,6 +97,7 @@ function resetForm() {
   email.value = '';
   preferredPositions.value = [];
   skillRating.value = null;
+  isMonthlyMember.value = false;
 }
 
 async function addMember() {
@@ -109,6 +112,7 @@ async function addMember() {
       email: email.value.trim() || undefined,
       preferred_positions: preferredPositions.value.length > 0 ? preferredPositions.value : undefined,
       skill_rating: skillRating.value ?? undefined,
+      is_monthly_member: isMonthlyMember.value,
     });
     members.value = [...members.value, member];
     resetForm();
@@ -273,6 +277,9 @@ onIonViewWillEnter(async () => {
               <div class="field">
                 <label>Nota de habilidade (opcional)</label>
                 <star-rating v-model="skillRating" />
+              </div>
+              <div class="field">
+                <ion-toggle v-model="isMonthlyMember" justify="space-between">Mensalista</ion-toggle>
               </div>
               <ion-button type="submit" expand="block" class="form-action" :disabled="isSubmitting"
                 >Adicionar jogador</ion-button

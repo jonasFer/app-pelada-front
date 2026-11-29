@@ -19,11 +19,9 @@ listar pelada, entrar com código de convite, pedir e aprovar/rejeitar
 vínculo, cadastrar/listar/editar/inativar jogador. Falta só rodada/
 presença/papel `STAFF`, que dependem da Agenda.
 
-Compartilhamento do convite hoje é só mensagem de texto com o código
-(`buildInviteMessage`, `PeladasListPage.vue`) — quem recebe digita o código
-manualmente em `joinWithCode`. Link direto (clicar e já entrar na pelada,
-com redirect de login/cadastro) está especificado em
-`convite-link-direto.md`, nada implementado ainda.
+O compartilhamento inclui link `/convite/:code` e código manual. O link mostra
+a pelada antes do ingresso, preserva o destino após login/cadastro e exige o
+clique em **Entrar na pelada**. Ver `convite-link-direto.md`.
 
 ## Agenda da pelada (dia, local, horário)
 
@@ -34,7 +32,8 @@ o backend real.
 
 ## Dados da Home
 
-Definir contratos da API para listar as peladas do usuário, consultar próxima e última rodada, confirmar presença, obter avisos e consultar situação financeira. Substituir `src/home/mock.ts` por chamadas à API somente após esses contratos estarem definidos.
+A Home usa as APIs reais de peladas, membros, próxima rodada e cobranças do
+mês. O resumo da última partida depende do futuro módulo de Histórico.
 
 ## Mobile
 

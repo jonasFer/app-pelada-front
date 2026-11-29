@@ -116,7 +116,7 @@ async function requestLink(candidate: JoinCandidate) {
 }
 
 async function shareInvite(pelada: Pelada) {
-  const message = buildInviteMessage(pelada);
+  const message = buildInviteMessage(pelada, import.meta.env.VITE_PUBLIC_APP_URL || window.location.origin);
 
   if (navigator.share) {
     try {

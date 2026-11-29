@@ -18,8 +18,9 @@ Regras já definidas:
 - A pelada tem só um dia fixo da semana, que se repete toda semana — não
   há opção de frequência (quinzenal/mensal) nem pelada não recorrente.
 
-Ainda faltam regras para o critério de sorteio de times, limite de jogadores
-por rodada e financeiro. Defini-las antes de implementar essas áreas.
+Financeiro: mensalidade fixa para membros ativos marcados como mensalistas e rateio separado do custo
+de cada rodada entre os confirmados. O administrador registra pagamentos.
+Ver `backend/docs/financeiro.md`.
 
 Atualize este arquivo conforme as regras forem definidas com o usuário —
 não deixe a lógica de domínio existir só implícita no código.

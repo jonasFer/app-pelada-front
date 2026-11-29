@@ -20,15 +20,15 @@
 | `src/peladas/`                                    | Peladas e cadastro de jogadores (criar/listar pelada, membros, convite/vínculo)                                                  |
 | `src/views/AuthPage.vue`, `ResetPasswordPage.vue` | Telas de autenticação                                                                                                            |
 | `src/views/HomePage.vue`                          | Menu lateral e painel inicial                                                                                                    |
-| `src/home/mock.ts`                                | Dados demonstrativos da Home                                                                                                     |
+| `src/peladas/views/InvitePage.vue`                | Prévia pública do convite e ingresso após confirmação                                                                            |
 | `src/theme/`                                      | Variáveis de tema Ionic                                                                                                          |
 | `tests/`                                          | Testes unitários e de navegador                                                                                                  |
 
 ## Limites
 
-O frontend deve consumir a API Symfony para autenticação, peladas, jogadores, presença, partidas e financeiro. Regras como permissão por perfil e sorteio balanceado pertencem ao backend. Os dados em `src/home/mock.ts` servem apenas para validar a interface e devem ser substituídos pela API.
+O frontend consome a API Symfony para autenticação, peladas, jogadores, presença e financeiro. Regras como permissão por perfil e sorteio balanceado pertencem ao backend. A Home usa os dados reais da pelada selecionada; o histórico de partidas ainda não foi implementado.
 
-Um usuário poderá participar de mais de uma pelada. Por isso, a Home já apresenta um seletor de pelada; a seleção ainda é local e demonstrativa.
+Um usuário pode participar de mais de uma pelada. A Home consulta os dados da pelada escolhida no seletor.
 
 ## Pendente — exibição por perfil
 

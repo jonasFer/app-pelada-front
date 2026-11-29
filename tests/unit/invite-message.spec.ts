@@ -9,9 +9,10 @@ function pelada(overrides: Partial<Pelada> = {}): Pelada {
 
 describe('buildInviteMessage', () => {
   test('includes the pelada name and invite code', () => {
-    const message = buildInviteMessage(pelada());
+    const message = buildInviteMessage(pelada(), 'https://app.example.com');
 
     expect(message).toContain('Pelada dos Amigos');
     expect(message).toContain('WXZH4GBS');
+    expect(message).toContain('https://app.example.com/convite/WXZH4GBS');
   });
 });

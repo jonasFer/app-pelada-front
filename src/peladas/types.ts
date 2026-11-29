@@ -33,6 +33,7 @@ export interface Member {
   role: MemberRole;
   preferred_positions: string[];
   skill_rating: number | null;
+  is_monthly_member: boolean;
   status: MemberStatus;
   created_at: string;
 }

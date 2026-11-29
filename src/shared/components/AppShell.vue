@@ -21,19 +21,39 @@ import {
 import { calendarOutline, cashOutline, footballOutline, gridOutline, logOutOutline, timeOutline } from 'ionicons/icons';
 
 import { useAuth } from '../../auth/useAuth';
+import { getFinanceAccess } from '../../finance/api';
+import { token } from '../session';
 import { initialsFor } from '../utils/initials';
 
 const router = useRouter();
 const route = useRoute();
 const { currentUserName, logout } = useAuth();
+const canSeeFinance = ref(false);
 
 const navItems = [
   { label: 'Início', icon: gridOutline, routeName: 'Home' },
   { label: 'Peladas', icon: footballOutline, routeName: 'Peladas' },
   { label: 'Agenda', icon: calendarOutline, routeName: 'Agenda' },
   { label: 'Histórico', icon: timeOutline, disabled: true },
-  { label: 'Financeiro', icon: cashOutline, disabled: true },
+  { label: 'Financeiro', icon: cashOutline, routeName: 'Financeiro' },
 ];
+const visibleNavItems = computed(() =>
+  navItems.filter((item) => item.routeName !== 'Financeiro' || canSeeFinance.value),
+);
+
+watch(
+  token,
+  async (value) => {
+    canSeeFinance.value = false;
+    if (!value) return;
+    try {
+      canSeeFinance.value = (await getFinanceAccess()).has_admin_access;
+    } catch {
+      canSeeFinance.value = false;
+    }
+  },
+  { immediate: true },
+);
 
 const displayName = computed(() => currentUserName.value ?? 'Minha conta');
 const profilePopover = ref<InstanceType<typeof IonPopover> | null>(null);
@@ -44,6 +64,7 @@ const routeToLabel: Record<string, string> = {
   PeladaMembers: 'Peladas',
   PeladaMemberDetail: 'Peladas',
   Agenda: 'Agenda',
+  Financeiro: 'Financeiro',
   PeladaSchedule: 'Agenda',
 };
 
@@ -86,7 +107,7 @@ async function handleLogout() {
             <div class="menu-caption">MENU PRINCIPAL</div>
             <ion-list lines="none" class="menu-list">
               <ion-item
-                v-for="item in navItems"
+                v-for="item in visibleNavItems"
                 :key="item.label"
                 :button="!item.disabled"
                 :disabled="item.disabled"

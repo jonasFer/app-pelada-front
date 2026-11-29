@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from '@ionic/vue-router';
 import type { RouteRecordRaw } from 'vue-router';
 
 import { useAuth } from '../auth/useAuth';
+import { getFinanceAccess } from '../finance/api';
 
 const routes: RouteRecordRaw[] = [
   {
@@ -19,6 +20,12 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/ResetPasswordPage.vue'),
   },
   {
+    path: '/convite/:code',
+    name: 'Convite',
+    component: () => import('../peladas/views/InvitePage.vue'),
+    props: true,
+  },
+  {
     path: '/home',
     name: 'Home',
     component: () => import('../views/HomePage.vue'),
@@ -34,6 +41,12 @@ const routes: RouteRecordRaw[] = [
     path: '/agenda',
     name: 'Agenda',
     component: () => import('../peladas/views/AgendaPage.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/financeiro',
+    name: 'Financeiro',
+    component: () => import('../finance/views/FinancePage.vue'),
     meta: { requiresAuth: true },
   },
   {
@@ -87,6 +100,13 @@ router.beforeEach(async (to) => {
   }
   if (to.name === 'Login' && isAuthenticated.value) {
     return { name: 'Home' };
+  }
+  if (to.name === 'Financeiro') {
+    try {
+      if (!(await getFinanceAccess()).has_admin_access) return { name: 'Home' };
+    } catch {
+      return { name: 'Home' };
+    }
   }
   return true;
 });

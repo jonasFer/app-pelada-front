@@ -1,35 +1,131 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { IonButton, IonCard, IonCardContent, IonChip, IonIcon, IonSelect, IonSelectOption, IonToast } from '@ionic/vue';
+import { computed, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import {
-  calendarOutline,
-  cashOutline,
-  checkmarkCircleOutline,
-  peopleOutline,
-  statsChartOutline,
-  trophyOutline,
-} from 'ionicons/icons';
+  IonButton,
+  IonCard,
+  IonCardContent,
+  IonChip,
+  IonIcon,
+  IonSelect,
+  IonSelectOption,
+  IonSpinner,
+  IonToast,
+  onIonViewWillEnter,
+} from '@ionic/vue';
+import { calendarOutline, cashOutline, checkmarkCircleOutline, peopleOutline, statsChartOutline } from 'ionicons/icons';
 
+import { useAuth } from '../auth/useAuth';
+import { getFinance } from '../finance/api';
+import type { Charge } from '../finance/api';
+import * as peladasApi from '../peladas/api';
+import type { Member, Pelada, PresenceStatus, Round } from '../peladas/types';
 import AppShell from '../shared/components/AppShell.vue';
-import { peladasMock } from '../home/mock';
 
-const selectedPeladaId = ref(peladasMock[0]!.id);
-const presence = ref<Record<string, boolean>>({ central: false, praia: true });
-const toastOpen = ref(false);
+const router = useRouter();
+const { currentUserId, currentUserName } = useAuth();
+const peladas = ref<Pelada[]>([]);
+const selectedPeladaId = ref('');
+const members = ref<Member[]>([]);
+const round = ref<Round | null>(null);
+const charges = ref<Charge[]>([]);
+const financeLoaded = ref(false);
+const isLoading = ref(true);
+const isUpdating = ref(false);
 const toastMessage = ref('');
-const pelada = computed(() => peladasMock.find((item) => item.id === selectedPeladaId.value)!);
-const confirmedCount = computed(() => pelada.value.next.confirmed + (presence.value[pelada.value.id] ? 1 : 0));
-const isPresent = computed(() => Boolean(presence.value[pelada.value.id]));
+const toastOpen = ref(false);
+let requestNumber = 0;
 
-function showMockNotice(message: string) {
+const pelada = computed(() => peladas.value.find((item) => item.id === selectedPeladaId.value) ?? null);
+const self = computed(() => members.value.find((member) => member.user_id === currentUserId.value) ?? null);
+const selfPresence = computed(
+  () => round.value?.players.find((player) => player.id === self.value?.id)?.presence ?? null,
+);
+const ownPendingCharges = computed(() =>
+  charges.value.filter((charge) => charge.member_id === self.value?.id && !charge.paid_at),
+);
+const firstName = computed(() => currentUserName.value?.trim().split(/\s+/)[0] ?? '');
+const nextDateFormatter = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
+
+function formatRoundDate(value: string): string {
+  const [year, month, day] = value.split('-').map(Number);
+  const label = nextDateFormatter.format(new Date(year, month - 1, day));
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+function notify(message: string) {
   toastMessage.value = message;
   toastOpen.value = true;
 }
 
-function togglePresence() {
-  presence.value[pelada.value.id] = !isPresent.value;
-  showMockNotice('Presença atualizada apenas nesta demonstração.');
+async function loadSelected() {
+  const currentRequest = ++requestNumber;
+  const currentPelada = pelada.value;
+  members.value = [];
+  round.value = null;
+  charges.value = [];
+  financeLoaded.value = false;
+  if (!currentPelada) {
+    isLoading.value = false;
+    return;
+  }
+
+  isLoading.value = true;
+  const today = new Date();
+  const period = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+  const [membersResult, roundResult, financeResult] = await Promise.allSettled([
+    peladasApi.listMembers(currentPelada.id),
+    currentPelada.schedule ? peladasApi.getRoundSummary(currentPelada.id) : Promise.resolve(null),
+    getFinance(currentPelada.id, period),
+  ]);
+  if (currentRequest !== requestNumber) return;
+
+  members.value = membersResult.status === 'fulfilled' ? membersResult.value : [];
+  round.value = roundResult.status === 'fulfilled' ? roundResult.value : null;
+  charges.value = financeResult.status === 'fulfilled' ? financeResult.value.charges : [];
+  financeLoaded.value = financeResult.status === 'fulfilled';
+  if (membersResult.status === 'rejected' || roundResult.status === 'rejected') {
+    notify('Alguns dados da pelada não puderam ser carregados.');
+  }
+  isLoading.value = false;
 }
+
+async function loadPeladas() {
+  isLoading.value = true;
+  try {
+    peladas.value = await peladasApi.listPeladas();
+    if (!peladas.value.some((item) => item.id === selectedPeladaId.value)) {
+      selectedPeladaId.value = peladas.value[0]?.id ?? '';
+    } else {
+      await loadSelected();
+    }
+  } catch {
+    notify('Não foi possível carregar suas peladas.');
+    isLoading.value = false;
+  }
+}
+
+async function updatePresence(status: PresenceStatus) {
+  if (!round.value || !self.value) return;
+  isUpdating.value = true;
+  try {
+    await peladasApi.updateRoundPresence(round.value.id, self.value.id, status);
+    round.value = await peladasApi.getRoundSummary(selectedPeladaId.value);
+    notify('Presença atualizada.');
+  } catch {
+    notify('Não foi possível atualizar sua presença. Tente novamente.');
+  } finally {
+    isUpdating.value = false;
+  }
+}
+
+watch(selectedPeladaId, () => {
+  void loadSelected();
+});
+watch(currentUserId, () => {
+  if (selectedPeladaId.value) void loadSelected();
+});
+onIonViewWillEnter(loadPeladas);
 </script>
 
 <template>
@@ -37,87 +133,91 @@ function togglePresence() {
     <header class="page-heading">
       <div>
         <span class="eyebrow">VISÃO GERAL</span>
-        <h1>Olá, Fernandes! <span aria-hidden="true">👋</span></h1>
+        <h1>Olá{{ firstName ? `, ${firstName}` : '' }}! <span aria-hidden="true">👋</span></h1>
         <p>Veja o que acontece na sua pelada e o que precisa da sua atenção.</p>
       </div>
-      <div class="pelada-picker">
+      <div v-if="peladas.length" class="pelada-picker">
         <label for="pelada-select">Sua pelada</label>
         <ion-select id="pelada-select" v-model="selectedPeladaId" interface="popover" aria-label="Selecionar pelada">
-          <ion-select-option v-for="item in peladasMock" :key="item.id" :value="item.id">
-            {{ item.name }}
-          </ion-select-option>
+          <ion-select-option v-for="item in peladas" :key="item.id" :value="item.id">{{ item.name }}</ion-select-option>
         </ion-select>
       </div>
     </header>
 
-    <div class="demo-note">Dados de demonstração · sem conexão com a API</div>
-    <div class="home-grid">
+    <ion-spinner v-if="isLoading" />
+    <ion-card v-else-if="!pelada" class="feature-card empty-card">
+      <ion-card-content>
+        <h2>Você ainda não participa de nenhuma pelada</h2>
+        <p>Crie uma pelada ou entre com um código de convite para começar.</p>
+        <ion-button router-link="/peladas">Ir para Peladas</ion-button>
+      </ion-card-content>
+    </ion-card>
+    <div v-else class="home-grid">
       <section class="primary-column">
         <ion-card class="feature-card next-card">
           <ion-card-content>
             <div class="card-top">
               <div class="section-kicker"><ion-icon :icon="calendarOutline" /> PRÓXIMA PELADA</div>
-              <ion-chip color="success">{{ pelada.role }}</ion-chip>
+              <ion-chip color="success">{{ self?.role === 'ADMIN' ? 'Administrador' : 'Jogador' }}</ion-chip>
             </div>
             <h2>{{ pelada.name }}</h2>
-            <div class="event-details">
-              <div>
-                <strong>{{ pelada.next.day }}</strong><span>{{ pelada.next.time }}</span>
-              </div>
-              <div>
-                <strong>Local</strong><span>{{ pelada.next.place }}</span>
-              </div>
-            </div>
-            <div class="attendance">
-              <div>
-                <strong>{{ confirmedCount }} de {{ pelada.next.capacity }}</strong> confirmados
-                <span>· {{ Math.max(0, pelada.next.capacity - confirmedCount) }} vagas restantes</span>
-              </div>
-              <div class="attendance-track">
-                <span :style="{ width: (confirmedCount / pelada.next.capacity) * 100 + '%' }" />
-              </div>
-            </div>
-            <div class="next-actions">
-              <ion-button v-if="!isPresent" @click="togglePresence">Confirmar presença</ion-button>
-              <ion-button v-else fill="outline" @click="togglePresence">Cancelar presença</ion-button>
-              <span :class="isPresent ? 'presence-ok' : 'presence-pending'">
-                {{ isPresent ? 'Sua presença está confirmada' : 'Você ainda não respondeu' }}
-              </span>
-            </div>
-          </ion-card-content>
-        </ion-card>
-
-        <ion-card class="feature-card last-card">
-          <ion-card-content>
-            <div class="card-top">
-              <div class="section-kicker"><ion-icon :icon="trophyOutline" /> ÚLTIMA PELADA</div>
-              <span class="muted">{{ pelada.last.day }}</span>
-            </div>
-            <h2>Como foi o último jogo</h2>
-            <div class="last-summary">
-              <div class="last-score">
-                <small>ÚLTIMA PARTIDA</small><strong>{{ pelada.last.score }}</strong
-                ><span>Time Verde × Time Branco</span>
-              </div>
-              <div class="last-stats">
+            <template v-if="round">
+              <div class="event-details">
                 <div>
-                  <strong>{{ pelada.last.matchCount }}</strong><span>partidas</span>
+                  <strong>{{ formatRoundDate(round.date) }}</strong><span
+                    >{{ round.start_time }} às {{ round.end_time }}</span
+                  >
                 </div>
                 <div>
-                  <strong>{{ pelada.last.goalCount }}</strong><span>gols</span>
-                </div>
-                <div>
-                  <strong>{{ pelada.last.highlight }}</strong><span>destaque</span>
+                  <strong>Local</strong><span>{{ round.place }}</span>
                 </div>
               </div>
+              <div class="attendance">
+                <div>
+                  <strong>{{ round.confirmed_count }}{{ round.capacity ? ` de ${round.capacity}` : '' }}</strong>
+                  confirmados
+                  <span v-if="round.capacity">
+                    · {{ Math.max(0, round.capacity - round.confirmed_count) }} vagas restantes</span
+                  >
+                </div>
+                <div v-if="round.capacity" class="attendance-track">
+                  <span :style="{ width: Math.min(100, (round.confirmed_count / round.capacity) * 100) + '%' }" />
+                </div>
+              </div>
+              <div class="next-actions">
+                <ion-button
+                  v-if="self && selfPresence !== 'CONFIRMED'"
+                  :disabled="isUpdating"
+                  @click="updatePresence('CONFIRMED')"
+                  >Confirmar presença</ion-button
+                >
+                <ion-button
+                  v-if="self && selfPresence !== 'DECLINED'"
+                  fill="outline"
+                  :disabled="isUpdating"
+                  @click="updatePresence('DECLINED')"
+                  >Não vou</ion-button
+                >
+                <span v-if="selfPresence" :class="selfPresence === 'CONFIRMED' ? 'presence-ok' : 'presence-pending'">
+                  {{
+                    selfPresence === 'CONFIRMED'
+                      ? 'Sua presença está confirmada'
+                      : selfPresence === 'DECLINED'
+                        ? 'Você informou que não vai'
+                        : 'Você ainda não respondeu'
+                  }}
+                </span>
+              </div>
+            </template>
+            <div v-else class="empty-schedule">
+              <p v-if="!pelada.schedule">Esta pelada ainda não tem agenda definida.</p>
+              <p v-else>Não foi possível carregar a próxima rodada.</p>
+              <ion-button
+                v-if="!pelada.schedule && self?.role === 'ADMIN'"
+                :router-link="`/peladas/${pelada.id}/agenda`"
+                >Definir agenda</ion-button
+              >
             </div>
-            <button
-              class="text-link"
-              type="button"
-              @click="showMockNotice('O histórico será aberto quando essa seção for criada.')"
-            >
-              Ver histórico completo <span aria-hidden="true">→</span>
-            </button>
           </ion-card-content>
         </ion-card>
       </section>
@@ -127,36 +227,35 @@ function togglePresence() {
           <ion-card-content>
             <div class="section-kicker">PRECISA DA SUA ATENÇÃO</div>
             <h2>Seus avisos</h2>
-            <div v-if="!isPresent" class="notice notice-amber">
+            <div v-if="round && selfPresence === 'PENDING'" class="notice notice-amber">
               <ion-icon :icon="calendarOutline" />
+              <div><strong>Confirme sua presença</strong><span>Responda antes da próxima pelada.</span></div>
+            </div>
+            <div v-if="ownPendingCharges.length" class="notice notice-green">
+              <ion-icon :icon="cashOutline" />
               <div>
-                <strong>Confirme sua presença</strong
-                ><span>O organizador já está montando a lista da próxima pelada.</span>
+                <strong>Pagamento em aberto</strong
+                ><span>Você tem {{ ownPendingCharges.length }} cobrança(s) pendente(s) neste mês.</span>
               </div>
             </div>
-            <div v-if="pelada.monthlyFeePending" class="notice notice-green">
-              <ion-icon :icon="cashOutline" />
-              <div><strong>Mensalidade em aberto</strong><span>Confira o pagamento deste mês no financeiro.</span></div>
-            </div>
-            <div v-if="isPresent && !pelada.monthlyFeePending" class="notice notice-green">
+            <div
+              v-if="financeLoaded && self && selfPresence !== 'PENDING' && !ownPendingCharges.length"
+              class="notice notice-green"
+            >
               <ion-icon :icon="checkmarkCircleOutline" />
-              <div><strong>Tudo em dia</strong><span>Nenhuma pendência para esta pelada.</span></div>
+              <div><strong>Tudo em dia</strong><span>Nenhuma pendência encontrada para esta pelada.</span></div>
             </div>
           </ion-card-content>
         </ion-card>
-
         <ion-card class="feature-card shortcuts-card">
           <ion-card-content>
             <div class="section-kicker">ACESSO RÁPIDO</div>
             <h2>Ir direto ao ponto</h2>
-            <button type="button" @click="showMockNotice('A lista de presença será criada na próxima etapa.')">
+            <button type="button" @click="router.push({ name: 'PeladaRound', params: { id: pelada.id } })">
               <ion-icon :icon="peopleOutline" /><span>Lista de presença</span><b>→</b>
             </button>
-            <button type="button" @click="showMockNotice('A tela de times será criada na próxima etapa.')">
+            <button type="button" @click="router.push({ name: 'PeladaRound', params: { id: pelada.id } })">
               <ion-icon :icon="statsChartOutline" /><span>Times da rodada</span><b>→</b>
-            </button>
-            <button type="button" @click="showMockNotice('A área financeira será criada na próxima etapa.')">
-              <ion-icon :icon="cashOutline" /><span>Financeiro</span><b>→</b>
             </button>
           </ion-card-content>
         </ion-card>
@@ -275,48 +374,11 @@ function togglePresence() {
 .presence-pending {
   color: #a16c2d;
 }
-.last-summary {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 14px;
+.empty-schedule {
+  padding: 15px 0;
 }
-.last-score {
-  padding: 18px;
-  background: #f7f9f4;
-  border-radius: 12px;
-  text-align: center;
-}
-.last-score small,
-.last-score span {
-  display: block;
-  font-size: 11px;
-  color: #68766c;
-}
-.last-score strong {
-  display: block;
-  font-size: 42px;
-  letter-spacing: -2px;
-  color: #17633a;
-  line-height: 1.2;
-  margin: 8px 0;
-}
-.last-stats {
-  display: grid;
-  gap: 10px;
-}
-.last-stats > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  border-bottom: 1px solid #edf0eb;
-  font-size: 13px;
-}
-.last-stats strong {
-  color: #19251d;
-}
-.last-stats span {
-  color: #68766c;
+.empty-card {
+  margin-top: 24px;
 }
 .alerts-card h2,
 .shortcuts-card h2 {
@@ -366,8 +428,7 @@ function togglePresence() {
     width: 100%;
   }
   .secondary-column,
-  .event-details,
-  .last-summary {
+  .event-details {
     grid-template-columns: 1fr;
   }
 }
